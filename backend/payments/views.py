@@ -47,6 +47,19 @@ def _update(table, values, filters):
     run({"table": table, "action": "update", "values": values, "filters": filters})
 
 
+def _log_booking_activity(kind, booking_id, stage, event_type, title, *, actor_id=None, actor_role="system", metadata=None):
+    """Best-effort audit log write for payment lifecycle events."""
+    try:
+        with db_role("service_role"):
+            with connection.cursor() as cur:
+                cur.execute(
+                    "SELECT public._log_booking_activity(%s, %s::uuid, %s, %s, %s, NULL, NULL, %s::uuid, %s, %s::jsonb)",
+                    [kind, str(booking_id), stage, event_type, title, str(actor_id) if actor_id else None, actor_role, json.dumps(metadata or {})],
+                )
+    except Exception:
+        pass
+
+
 def _now():
     return datetime.now(timezone.utc).isoformat()
 
@@ -174,6 +187,12 @@ def create_razorpay_order(data, user_id):
                            "notes": {"booking_id": b["id"], "customer_id": user_id}}, "Razorpay order failed")
     with db_role("service_role"):
         _update("bookings", {"razorpay_order_id": order["orderId"]}, [["id", "eq", b["id"]]])
+    _log_booking_activity(
+        "rental", b["id"], "payment", "razorpay_order_created",
+        "Razorpay payment order initiated",
+        actor_id=user_id, actor_role="customer",
+        metadata={"razorpay_order_id": order["orderId"], "amount": float(b["total_price"])},
+    )
     return order
 
 
@@ -247,6 +266,12 @@ def create_driver_razorpay_order(data, user_id):
                            "notes": {"driver_booking_id": b["id"], "customer_id": user_id}}, "Razorpay order failed")
     with db_role("service_role"):
         _update("driver_bookings", {"razorpay_order_id": order["orderId"]}, [["id", "eq", b["id"]]])
+    _log_booking_activity(
+        "driver", b["id"], "payment", "razorpay_order_created",
+        "Razorpay payment order initiated",
+        actor_id=user_id, actor_role="customer",
+        metadata={"razorpay_order_id": order["orderId"], "amount": float(b["total_price"])},
+    )
     return order
 
 
@@ -321,6 +346,12 @@ def create_wash_razorpay_order(data, user_id):
                            "notes": {"wash_booking_id": b["id"], "customer_id": user_id}}, "Razorpay order failed")
     with db_role("service_role"):
         _update("wash_bookings", {"razorpay_order_id": order["orderId"]}, [["id", "eq", b["id"]]])
+    _log_booking_activity(
+        "wash", b["id"], "payment", "razorpay_order_created",
+        "Razorpay payment order initiated",
+        actor_id=user_id, actor_role="customer",
+        metadata={"razorpay_order_id": order["orderId"], "amount": float(b["price"])},
+    )
     return order
 
 

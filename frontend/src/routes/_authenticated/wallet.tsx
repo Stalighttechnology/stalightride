@@ -280,9 +280,14 @@ function WalletPage() {
                       ))}
                     </div>
                   ) : txns.length === 0 ? (
-                    <p className="py-6 text-center text-sm text-muted-foreground">
-                      No transactions yet.
-                    </p>
+                    <div className="flex min-h-[180px] flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-muted/20 px-6 py-10 text-center">
+                      <p className="font-display text-lg font-semibold text-foreground">
+                        No transactions yet
+                      </p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        Top-ups, trip payments, and refunds will appear here.
+                      </p>
+                    </div>
                   ) : (
                     <ul className="divide-y divide-border">
                       {txns.map((t) => {

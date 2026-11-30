@@ -317,8 +317,8 @@ function HiresPage() {
         )}
         {items && items.length === 0 && (
           <div className="mt-6 rounded-2xl border border-border bg-card p-10 text-center">
-            <UserRound className="mx-auto h-8 w-8 text-muted-foreground" />
-            <p className="mt-3 font-medium">No driver hires yet</p>
+            <UserRound className="mx-auto h-10 w-10 text-muted-foreground/60" />
+            <p className="mt-3 font-display text-xl font-semibold">No driver hires yet</p>
             <Button asChild className="mt-4">
               <Link to="/drivers">Browse verified drivers</Link>
             </Button>

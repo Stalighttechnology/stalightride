@@ -881,7 +881,7 @@ function VendorDashboard() {
 
               {/* Sidebar Navigation */}
               <nav
-                className="flex flex-row lg:flex-col gap-1 overflow-x-auto no-scrollbar inapp-scroll pb-2 lg:pb-0"
+                className="flex flex-row lg:flex-col gap-1 overflow-x-auto no-scrollbar pb-2 lg:pb-0"
                 aria-label="Host navigation"
               >
                 {sidebarNavItems.map((item) => {
@@ -1344,7 +1344,14 @@ function VendorDashboard() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     {displayPayouts.length === 0 && (
-                      <p className="text-sm text-muted-foreground">No withdrawals yet.</p>
+                      <div className="flex min-h-[180px] flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-muted/20 px-6 py-10 text-center">
+                        <p className="font-display text-lg font-semibold text-foreground">
+                          No withdrawals yet
+                        </p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          Your payout requests and completed transfers will appear here.
+                        </p>
+                      </div>
                     )}
                     <ul className="divide-y divide-border">
                       {displayPayouts.map((p: any) => (
@@ -1422,7 +1429,14 @@ function VendorDashboard() {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     {displayReviews.length === 0 ? (
-                      <p className="text-sm text-muted-foreground">No reviews yet.</p>
+                      <div className="flex min-h-[180px] flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-muted/20 px-6 py-10 text-center">
+                        <p className="font-display text-lg font-semibold text-foreground">
+                          No reviews yet
+                        </p>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          Guest ratings and feedback for your vehicles will appear here.
+                        </p>
+                      </div>
                     ) : (
                       <div className="space-y-3">
                         {displayReviews.map((r: any) => (

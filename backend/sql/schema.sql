@@ -1711,6 +1711,10 @@ BEGIN
     RAISE EXCEPTION 'Latitude and longitude are required';
   END IF;
 
+  IF NEW.slot_time < '07:00:00'::time OR NEW.slot_time > '20:00:00'::time THEN
+    RAISE EXCEPTION 'Wash slots are available between 7:00 AM and 8:00 PM only';
+  END IF;
+
   IF ((NEW.slot_date + NEW.slot_time) AT TIME ZONE 'Asia/Kolkata') < (now() + INTERVAL '2 hours') THEN
     RAISE EXCEPTION 'Slot must be at least 2 hours in the future';
   END IF;
@@ -1720,7 +1724,10 @@ BEGIN
   NEW.payment_status := 'unpaid';
   NEW.payment_method := NULL;
   NEW.paid_at := NULL;
-  NEW.pay_by := now() + INTERVAL '15 minutes';
+  NEW.pay_by := LEAST(
+    now() + INTERVAL '15 minutes',
+    ((NEW.slot_date + NEW.slot_time) AT TIME ZONE 'Asia/Kolkata') - INTERVAL '30 minutes'
+  );
   NEW.razorpay_order_id := NULL;
   NEW.razorpay_payment_id := NULL;
   NEW.assigned_vendor_id := NULL;
@@ -5942,7 +5949,7 @@ CREATE TABLE public.wash_centers (
     contact_phone text,
     contact_email text,
     daily_capacity integer DEFAULT 15 NOT NULL,
-    opening_time text DEFAULT '08:00'::text NOT NULL,
+    opening_time text DEFAULT '07:00'::text NOT NULL,
     closing_time text DEFAULT '20:00'::text NOT NULL,
     active boolean DEFAULT true NOT NULL,
     verification_status public.verification_status DEFAULT 'pending'::public.verification_status NOT NULL,

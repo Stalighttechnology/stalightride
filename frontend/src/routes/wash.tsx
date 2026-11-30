@@ -59,18 +59,35 @@ export const Route = createFileRoute("/wash")({
   }),
 });
 
+const WASH_OPEN = "07:00";
+const WASH_CLOSE = "20:00";
+
 const SLOTS = [
+  "07:00",
   "08:00",
   "09:00",
   "10:00",
   "11:00",
   "12:00",
+  "13:00",
   "14:00",
   "15:00",
   "16:00",
   "17:00",
   "18:00",
+  "19:00",
+  "20:00",
 ];
+
+function earliestWashTimeToday(): string {
+  const target = new Date(Date.now() + 2 * 3600 * 1000);
+  const mins = target.getHours() * 60 + target.getMinutes();
+  const rounded = Math.ceil(mins / 15) * 15;
+  const h = Math.floor(rounded / 60);
+  const m = rounded % 60;
+  if (h >= 24) return "23:59";
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+}
 
 const CATEGORY_LABEL: Record<string, string> = {
   bike: "Bike",
@@ -282,6 +299,11 @@ function WashPage() {
     if (!form.city.trim() || !form.address.trim()) return toast.error("Add your city and address");
     if (form.lat == null || form.lng == null) return toast.error("Please pin your exact address on the map");
     if (!form.slot_date || !form.slot_time) return toast.error("Pick a slot date and time");
+
+    const timeHHMM = form.slot_time.slice(0, 5);
+    if (timeHHMM < WASH_OPEN || timeHHMM > WASH_CLOSE) {
+      return toast.error("Wash slots are available between 7:00 AM and 8:00 PM only");
+    }
 
     const timePart = form.slot_time.length === 5 ? `${form.slot_time}:00` : form.slot_time;
     const slotStart = new Date(`${form.slot_date}T${timePart}+05:30`);
@@ -518,12 +540,30 @@ function WashPage() {
                 </div>
                 <div className="grid gap-1.5">
                   <Label className="text-xs">Wash slot time</Label>
-                  <TimePicker
-                    value={form.slot_time}
-                    onChange={(t) => setForm((prev) => ({ ...prev, slot_time: t }))}
-                    slots={SLOTS}
-                    className="h-9 rounded-xl text-xs"
-                  />
+                  {(() => {
+                    const isToday = form.slot_date === todayISO();
+                    const todayMin = isToday ? earliestWashTimeToday() : WASH_OPEN;
+                    const minWashTime = todayMin > WASH_OPEN ? todayMin : WASH_OPEN;
+                    const noSlotsToday = isToday && minWashTime > WASH_CLOSE;
+                    return (
+                      <>
+                        <TimePicker
+                          value={form.slot_time}
+                          onChange={(t) => setForm((prev) => ({ ...prev, slot_time: t }))}
+                          slots={SLOTS}
+                          minTime={noSlotsToday ? WASH_CLOSE : minWashTime}
+                          maxTime={WASH_CLOSE}
+                          disabled={noSlotsToday}
+                          className="h-9 rounded-xl text-xs"
+                        />
+                        <p className="text-[11px] text-muted-foreground">
+                          {noSlotsToday
+                            ? "Today's slots (7:00 AM – 8:00 PM) are closed. Pick tomorrow or later."
+                            : "Operating hours: 7:00 AM – 8:00 PM"}
+                        </p>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
               <div className="grid gap-1.5 pt-2">

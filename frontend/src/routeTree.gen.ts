@@ -25,6 +25,7 @@ import { Route as PoolingRouteImport } from './routes/pooling'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SafetyRouteImport } from './routes/safety'
+import { Route as SimilarVehiclesRouteImport } from './routes/similar-vehicles'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WashRouteImport } from './routes/wash'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
@@ -130,6 +131,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const SafetyRoute = SafetyRouteImport.update({
   id: '/safety',
   path: '/safety',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SimilarVehiclesRoute = SimilarVehiclesRouteImport.update({
+  id: '/similar-vehicles',
+  path: '/similar-vehicles',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -296,6 +302,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/safety': typeof SafetyRoute
+  '/similar-vehicles': typeof SimilarVehiclesRoute
   '/terms': typeof TermsRoute
   '/wash': typeof WashRoute
   '/account': typeof AuthenticatedAccountRoute
@@ -340,6 +347,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/safety': typeof SafetyRoute
+  '/similar-vehicles': typeof SimilarVehiclesRoute
   '/terms': typeof TermsRoute
   '/wash': typeof WashRoute
   '/account': typeof AuthenticatedAccountRoute
@@ -386,6 +394,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/safety': typeof SafetyRoute
+  '/similar-vehicles': typeof SimilarVehiclesRoute
   '/terms': typeof TermsRoute
   '/wash': typeof WashRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
@@ -432,6 +441,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/safety'
+    | '/similar-vehicles'
     | '/terms'
     | '/wash'
     | '/account'
@@ -476,6 +486,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/safety'
+    | '/similar-vehicles'
     | '/terms'
     | '/wash'
     | '/account'
@@ -521,6 +532,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/reset-password'
     | '/safety'
+    | '/similar-vehicles'
     | '/terms'
     | '/wash'
     | '/_authenticated/account'
@@ -567,6 +579,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SafetyRoute: typeof SafetyRoute
+  SimilarVehiclesRoute: typeof SimilarVehiclesRoute
   TermsRoute: typeof TermsRoute
   WashRoute: typeof WashRoute
   DriverIdRoute: typeof DriverIdRoute
@@ -685,6 +698,13 @@ declare module '@tanstack/react-router' {
       path: '/safety'
       fullPath: '/safety'
       preLoaderRoute: typeof SafetyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/similar-vehicles': {
+      id: '/similar-vehicles'
+      path: '/similar-vehicles'
+      fullPath: '/similar-vehicles'
+      preLoaderRoute: typeof SimilarVehiclesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -951,6 +971,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SafetyRoute: SafetyRoute,
+  SimilarVehiclesRoute: SimilarVehiclesRoute,
   TermsRoute: TermsRoute,
   WashRoute: WashRoute,
   DriverIdRoute: DriverIdRoute,

@@ -26,7 +26,9 @@ export function ListPager({
   pageSize: number;
   setPage: (page: number) => void;
 }) {
-  const pages = Math.max(1, Math.ceil((total || 0) / pageSize));
+  if (!total || total <= 0) return null;
+
+  const pages = Math.max(1, Math.ceil(total / pageSize));
 
   // Generates page numbers; always shows at least page 1 in format: Previous 1 Next
   const getPageNumbers = () => {

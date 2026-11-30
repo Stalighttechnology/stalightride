@@ -104,7 +104,7 @@ function WashCenterDashboard() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [capacity, setCapacity] = useState("15");
-  const [openingTime, setOpeningTime] = useState("08:00");
+  const [openingTime, setOpeningTime] = useState("07:00");
   const [closingTime, setClosingTime] = useState("20:00");
 
   // Packages & Staff state
@@ -169,7 +169,7 @@ function WashCenterDashboard() {
           contact_phone: centerData.contact_phone || "",
           contact_email: centerData.contact_email || user.email || "",
           daily_capacity: centerData.daily_capacity || 15,
-          opening_time: centerData.opening_time || "08:00",
+          opening_time: centerData.opening_time || "07:00",
           closing_time: centerData.closing_time || "20:00",
           active: centerData.active ?? false,
           verification_status: centerData.verification_status,
@@ -261,7 +261,7 @@ function WashCenterDashboard() {
       contact_phone: phone.trim() || null,
       contact_email: email.trim() || null,
       daily_capacity: Number(capacity) || 15,
-      opening_time: openingTime || "08:00",
+      opening_time: openingTime || "07:00",
       closing_time: closingTime || "20:00",
       active: center?.active ?? false,
       verification_status: center?.verification_status ?? ("pending" as const),
@@ -519,6 +519,8 @@ function WashCenterDashboard() {
                       id="w-open"
                       value={openingTime}
                       onChange={setOpeningTime}
+                      minTime="07:00"
+                      maxTime="20:00"
                       placeholder="Opens at"
                     />
                   </div>
@@ -528,6 +530,8 @@ function WashCenterDashboard() {
                       id="w-close"
                       value={closingTime}
                       onChange={setClosingTime}
+                      minTime="07:00"
+                      maxTime="20:00"
                       placeholder="Closes at"
                     />
                   </div>
@@ -950,9 +954,14 @@ function WashCenterDashboard() {
               <Card className="p-4">
                 <h3 className="font-semibold text-sm mb-3">Recent Washes Log</h3>
                 {completedJobs.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">
-                    No completed wash appointments recorded yet.
-                  </p>
+                  <div className="flex min-h-[160px] flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-muted/20 px-4 py-8 text-center">
+                    <p className="font-display text-lg font-semibold text-foreground">
+                      No completed wash appointments yet
+                    </p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Completed center appointments will be logged here.
+                    </p>
+                  </div>
                 ) : (
                   <div className="space-y-2">
                     {completedJobs.slice(0, 5).map((c) => (
@@ -1023,6 +1032,8 @@ function WashCenterDashboard() {
                     <TimePicker
                       value={openingTime}
                       onChange={setOpeningTime}
+                      minTime="07:00"
+                      maxTime="20:00"
                       placeholder="Opens at"
                     />
                   </div>
@@ -1031,6 +1042,8 @@ function WashCenterDashboard() {
                     <TimePicker
                       value={closingTime}
                       onChange={setClosingTime}
+                      minTime="07:00"
+                      maxTime="20:00"
                       placeholder="Closes at"
                     />
                   </div>

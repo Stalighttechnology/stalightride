@@ -20,6 +20,7 @@ export interface TimePickerProps {
   disabledSlots?: string[];
   isTimeDisabled?: (time: string) => boolean;
   minTime?: string; // Format "HH:mm" (24-hour), e.g. "14:00"
+  maxTime?: string; // Format "HH:mm" (24-hour), e.g. "20:00"
 }
 
 const BASE_MINUTES = ["00", "15", "30", "45"];
@@ -51,45 +52,64 @@ export function TimePicker({
   disabledSlots,
   isTimeDisabled,
   minTime,
+  maxTime,
 }: TimePickerProps) {
   const [open, setOpen] = React.useState(false);
 
-  // Auto-correct to minTime if current value is in the past
-  React.useEffect(() => {
-    if (minTime && value && value < minTime) {
-      onChange?.(minTime);
-    }
-  }, [minTime, value, onChange]);
+  const clampTime = React.useCallback(
+    (t: string) => {
+      let next = t;
+      if (minTime && next < minTime) next = minTime;
+      if (maxTime && next > maxTime) next = maxTime;
+      return next;
+    },
+    [minTime, maxTime],
+  );
 
-  const effectiveValue = (minTime && value && value < minTime) ? minTime : (value || "10:00");
+  // Auto-correct to [minTime, maxTime] if current value is out of bounds
+  React.useEffect(() => {
+    if (!value) return;
+    const clamped = clampTime(value);
+    if (clamped !== value) {
+      onChange?.(clamped);
+    }
+  }, [clampTime, value, onChange]);
+
+  const effectiveValue = clampTime(value || "10:00");
   const [currentH, rawM] = effectiveValue.split(":");
   const parsedH = parseInt(currentH, 10);
   const hourNum = Number.isNaN(parsedH) ? 10 : parsedH;
   const currentM = rawM || "00";
   const rawPeriod: "AM" | "PM" = hourNum >= 12 ? "PM" : "AM";
-  const period: "AM" | "PM" = (minTime && minTime >= "12:00" && rawPeriod === "AM") ? "PM" : rawPeriod;
+  const period: "AM" | "PM" =
+    minTime && minTime >= "12:00" && rawPeriod === "AM"
+      ? "PM"
+      : maxTime && maxTime < "12:00" && rawPeriod === "PM"
+        ? "AM"
+        : rawPeriod;
   const hour12 = String(hourNum % 12 === 0 ? 12 : hourNum % 12);
 
   const periodOptions = React.useMemo<WheelPickerOption<"AM" | "PM">[]>(() => {
     return [
       { value: "AM", label: "AM", disabled: Boolean(minTime && minTime >= "12:00") },
-      { value: "PM", label: "PM", disabled: Boolean(minTime && minTime >= "24:00") },
+      { value: "PM", label: "PM", disabled: Boolean(maxTime && maxTime < "12:00") },
     ];
-  }, [minTime]);
+  }, [minTime, maxTime]);
 
   const hourOptions = React.useMemo<WheelPickerOption<string>[]>(() => {
     const minH = minTime ? parseInt(minTime.split(":")[0], 10) : 0;
+    const maxH = maxTime ? parseInt(maxTime.split(":")[0], 10) : 23;
     return Array.from({ length: 12 }, (_, i) => {
       const h12 = String(i + 1);
       const h24 = parseInt(to24Hour(h12, period), 10);
-      const isPast = Boolean(minTime && h24 < minH);
+      const outOfRange = Boolean((minTime && h24 < minH) || (maxTime && h24 > maxH));
       return {
         value: h12,
         label: h12.padStart(2, "0"),
-        disabled: isPast,
+        disabled: outOfRange,
       };
     });
-  }, [minTime, period]);
+  }, [minTime, maxTime, period]);
 
   const minuteOptions = React.useMemo<WheelPickerOption<string>[]>(() => {
     const mins = BASE_MINUTES.includes(currentM)
@@ -97,43 +117,33 @@ export function TimePicker({
       : [...BASE_MINUTES, currentM].sort();
     return mins.map((m) => {
       const timeStr = `${String(hourNum).padStart(2, "0")}:${m}`;
-      const isPast = Boolean(minTime && timeStr < minTime);
+      const outOfRange = Boolean((minTime && timeStr < minTime) || (maxTime && timeStr > maxTime));
       return {
         value: m,
         label: m,
-        disabled: isPast,
+        disabled: outOfRange,
       };
     });
-  }, [currentM, hourNum, minTime]);
+  }, [currentM, hourNum, minTime, maxTime]);
 
   const setHour = (h12Str: string) => {
-    let nextTime = `${to24Hour(h12Str, period)}:${currentM}`;
-    if (minTime && nextTime < minTime) {
-      nextTime = minTime;
-    }
-    onChange?.(nextTime);
+    onChange?.(clampTime(`${to24Hour(h12Str, period)}:${currentM}`));
   };
 
   const setMinute = (m: string) => {
-    let nextTime = `${String(hourNum).padStart(2, "0")}:${m}`;
-    if (minTime && nextTime < minTime) {
-      nextTime = minTime;
-    }
-    onChange?.(nextTime);
+    onChange?.(clampTime(`${String(hourNum).padStart(2, "0")}:${m}`));
   };
 
   const setPeriod = (p: "AM" | "PM") => {
-    let nextTime = `${to24Hour(hour12, p)}:${currentM}`;
-    if (minTime && nextTime < minTime) {
-      nextTime = minTime;
-    }
-    onChange?.(nextTime);
+    onChange?.(clampTime(`${to24Hour(hour12, p)}:${currentM}`));
   };
 
   const isPastTime = Boolean(minTime && value && value < minTime);
-  const timeUnavailable = isPastTime || (isTimeDisabled
-    ? isTimeDisabled(value)
-    : Boolean(disabledSlots?.includes(value)));
+  const isAfterMax = Boolean(maxTime && value && value > maxTime);
+  const timeUnavailable =
+    isPastTime ||
+    isAfterMax ||
+    (isTimeDisabled ? isTimeDisabled(value) : Boolean(disabledSlots?.includes(value)));
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -171,7 +181,7 @@ export function TimePicker({
               options={hourOptions}
               value={hour12}
               onValueChange={setHour}
-              infinite={!minTime}
+              infinite={!minTime && !maxTime}
               visibleCount={12}
               optionItemHeight={32}
             />
@@ -179,7 +189,7 @@ export function TimePicker({
               options={minuteOptions}
               value={currentM}
               onValueChange={setMinute}
-              infinite={!minTime}
+              infinite={!minTime && !maxTime}
               visibleCount={12}
               optionItemHeight={32}
             />
@@ -187,7 +197,7 @@ export function TimePicker({
               options={periodOptions}
               value={period}
               onValueChange={setPeriod}
-              infinite={!minTime}
+              infinite={false}
               visibleCount={12}
               optionItemHeight={32}
             />
@@ -197,7 +207,9 @@ export function TimePicker({
             <p className="text-center text-[11px] font-medium text-destructive">
               {isPastTime
                 ? "Times in the past cannot be booked"
-                : "This time slot is unavailable"}
+                : isAfterMax
+                  ? "Outside operating hours"
+                  : "This time slot is unavailable"}
             </p>
           )}
 

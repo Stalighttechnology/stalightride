@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { ListPager, usePage } from "@/components/list-pager";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,7 +19,10 @@ import {
   XCircle,
   ArrowUpRight,
   AlertTriangle,
+  History,
+  RefreshCw,
 } from "lucide-react";
+import { BookingLogDrawer } from "@/components/admin/booking-log-drawer";
 
 type BookingKind = "rental" | "driver" | "wash" | "pooling";
 
@@ -46,6 +49,9 @@ export function BookingsMonitorTab() {
   const [approvedCleaners, setApprovedCleaners] = useState<any[]>([]);
   const [assignCleanerMap, setAssignCleanerMap] = useState<Record<string, string>>({});
   const [assigning, setAssigning] = useState<string | null>(null);
+  const [selectedBooking, setSelectedBooking] = useState<{ id: string; kind: BookingKind; title: string } | null>(null);
+  const [logRefreshKey, setLogRefreshKey] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
 
   const loadAtRiskWashes = async () => {
     const [wRes, cRes] = await Promise.all([
@@ -81,7 +87,7 @@ export function BookingsMonitorTab() {
   };
 
   // One server-side view of all four kinds, so paging, filters and counts are exact.
-  const loadAllBookings = async () => {
+  const loadAllBookings = useCallback(async () => {
     let q = api
       .from("admin_bookings_feed" as any)
       .select("id, kind, title, customer_id, amount, status, created_at, scheduled_time", {
@@ -94,31 +100,48 @@ export function BookingsMonitorTab() {
     const term = search.trim().replace(/[,()%]/g, "");
     if (term) q = q.ilike("title", `%${term}%`);
     const { data, error, count } = await q;
-    if (error) return toast.error(error.message);
+    if (error) {
+      toast.error(error.message);
+      return false;
+    }
     setItems(((data as any[]) ?? []).map((b) => ({ ...b, amount: Number(b.amount) || 0 })));
     pager.setTotal(count ?? 0);
+    setLogRefreshKey((k) => k + 1);
+    return true;
+  }, [pager.from, pager.to, kindFilter, search]);
+
+  const loadAllBookingsRef = useRef(loadAllBookings);
+  useEffect(() => {
+    loadAllBookingsRef.current = loadAllBookings;
+  }, [loadAllBookings]);
+
+  const handleManualRefresh = async () => {
+    setRefreshing(true);
+    const [ok] = await Promise.all([loadAllBookings(), loadAtRiskWashes()]);
+    setRefreshing(false);
+    if (ok) toast.success("Live feed refreshed");
   };
 
   useEffect(() => {
     loadAllBookings();
     loadAtRiskWashes();
-  }, [pager.page, kindFilter, search]);
+  }, [loadAllBookings]);
 
   useEffect(() => {
     const channel = api
       .channel("admin_bookings_monitor_realtime")
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "wash_bookings" },
+        { event: "*", schema: "public", table: "booking_activity_logs" },
         () => {
-          loadAllBookings();
+          loadAllBookingsRef.current();
           loadAtRiskWashes();
         },
       )
       .subscribe();
 
     const interval = setInterval(() => {
-      loadAllBookings();
+      loadAllBookingsRef.current();
       loadAtRiskWashes();
     }, 4000);
 
@@ -183,6 +206,63 @@ export function BookingsMonitorTab() {
       default:
         return <Badge variant="outline">{st}</Badge>;
     }
+  };
+
+  const renderMinimalStepper = (status: string) => {
+    const s = status.toLowerCase();
+    const isCancelledOrRejected = s === "cancelled" || s === "rejected";
+    const isCompleted = s === "completed";
+    const isPending = s === "pending" || s === "requested";
+
+    const currentLabel = isCancelledOrRejected
+      ? s === "rejected"
+        ? "Rejected"
+        : "Cancelled"
+      : isCompleted
+        ? "Completed"
+        : isPending
+          ? "Waiting"
+          : s === "in_progress"
+            ? "In Progress"
+            : "Confirmed";
+
+    const lineColor = isCancelledOrRejected
+      ? "bg-red-400/70"
+      : isCompleted
+        ? "bg-emerald-500"
+        : isPending
+          ? "bg-muted-foreground/25"
+          : "bg-blue-500/80";
+
+    const rightDotClass = isCancelledOrRejected
+      ? "bg-red-500 border-red-200 dark:border-red-900"
+      : isCompleted
+        ? "bg-emerald-500 border-emerald-200 dark:border-emerald-900"
+        : isPending
+          ? "bg-amber-500 border-amber-200 dark:border-amber-900 animate-pulse"
+          : "bg-blue-600 border-blue-200 dark:border-blue-900 animate-pulse";
+
+    const rightTextClass = isCancelledOrRejected
+      ? "text-red-600 dark:text-red-400"
+      : isCompleted
+        ? "text-emerald-600 dark:text-emerald-400"
+        : isPending
+          ? "text-amber-600 dark:text-amber-400"
+          : "text-blue-600 dark:text-blue-400";
+
+    return (
+      <div className="w-44 sm:w-52 shrink-0 flex flex-col justify-center">
+        <div className="flex items-center w-full px-2">
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 border border-emerald-200 dark:border-emerald-900 shrink-0" />
+          <span className={`h-0.5 flex-1 mx-1.5 rounded-full ${lineColor}`} />
+          <span className={`h-2.5 w-2.5 rounded-full border shrink-0 ${rightDotClass}`} />
+        </div>
+        <div className="flex items-center justify-between text-[10px] font-medium mt-1 px-0.5">
+          <span className="text-muted-foreground">Requested</span>
+          <span className={rightTextClass}>{currentLabel}</span>
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -268,6 +348,7 @@ export function BookingsMonitorTab() {
           {(["all", "rental", "driver", "wash", "pooling"] as const).map((k) => (
             <Button
               key={k}
+              type="button"
               size="sm"
               variant={kindFilter === k ? "default" : "outline"}
               className="h-8 text-xs capitalize"
@@ -284,8 +365,16 @@ export function BookingsMonitorTab() {
 
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>Monitoring {pager.total} active & past bookings</span>
-        <Button size="sm" variant="ghost" onClick={loadAllBookings} className="h-7 text-xs">
-          Refresh live feed
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={refreshing}
+          onClick={handleManualRefresh}
+          className="h-8 px-3 text-xs gap-1.5"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+          {refreshing ? "Refreshing..." : "Refresh live feed"}
         </Button>
       </div>
 
@@ -297,13 +386,17 @@ export function BookingsMonitorTab() {
           </p>
         ) : (
           filtered.map((b) => (
-            <Card key={`${b.kind}-${b.id}`}>
-              <CardContent className="p-3.5 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-start gap-3">
-                  <div className="mt-0.5">{getKindBadge(b.kind)}</div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="font-semibold text-sm">{b.title}</p>
+            <Card
+              key={`${b.kind}-${b.id}`}
+              onClick={() => setSelectedBooking({ id: b.id, kind: b.kind, title: b.title })}
+              className="cursor-pointer transition-colors hover:border-primary/40 hover:bg-muted/20"
+            >
+              <CardContent className="p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div className="flex items-start gap-3 min-w-0 flex-1">
+                  <div className="mt-0.5 shrink-0">{getKindBadge(b.kind)}</div>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-semibold text-sm truncate">{b.title}</p>
                       {getStatusBadge(b.status)}
                     </div>
                     <div className="flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground mt-0.5">
@@ -314,11 +407,25 @@ export function BookingsMonitorTab() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4">
-                  <div className="text-right">
+                <div className="flex items-center justify-between md:justify-end gap-4 shrink-0">
+                  {renderMinimalStepper(b.status)}
+                  <div className="text-right min-w-[72px]">
                     <p className="font-bold text-sm text-foreground">{currency(b.amount)}</p>
                     <p className="text-[10px] text-muted-foreground uppercase">{b.kind}</p>
                   </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-7 px-2.5 text-xs gap-1"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedBooking({ id: b.id, kind: b.kind, title: b.title });
+                    }}
+                  >
+                    <History className="h-3 w-3" />
+                    View Log
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -327,6 +434,15 @@ export function BookingsMonitorTab() {
       </div>
 
       <ListPager {...pager} />
+
+      <BookingLogDrawer
+        booking={selectedBooking}
+        open={!!selectedBooking}
+        onOpenChange={(open) => {
+          if (!open) setSelectedBooking(null);
+        }}
+        refreshKey={logRefreshKey}
+      />
     </div>
   );
 }

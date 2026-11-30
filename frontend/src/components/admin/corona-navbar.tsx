@@ -30,6 +30,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
+import synchooSLogo from "@/assets/synchoo-s-logo.png";
 
 export interface SearchableModule {
   id: string;
@@ -129,20 +130,20 @@ export function CoronaNavbar({
   };
 
   return (
-    <header className="sticky top-0 z-30 h-16 w-full bg-background/95 backdrop-blur-md border-b border-border px-4 sm:px-6 flex items-center justify-between gap-3 transition-colors duration-200">
+    <header className="sticky top-0 z-30 h-14 sm:h-16 w-full bg-background/95 backdrop-blur-md border-b border-border px-3 sm:px-5 flex items-center justify-between gap-2 transition-colors duration-200">
       {/* Left: Sidebar Toggle & Search Bar */}
-      <div className="flex items-center gap-3 flex-1 min-w-0" ref={searchContainerRef}>
+      <div className="flex items-center gap-2 flex-1 min-w-0" ref={searchContainerRef}>
         <button
           onClick={onToggleSidebar}
-          className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors lg:hidden cursor-pointer"
+          className="h-8 w-8 flex items-center justify-center rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors lg:hidden cursor-pointer shrink-0"
           aria-label="Toggle navigation menu"
         >
-          <Menu className="h-5 w-5" />
+          <Menu className="h-4 w-4" />
         </button>
 
         {/* Global Live Search Bar (Desktop & Tablet) */}
-        <div className="relative w-full max-w-xs sm:max-w-md hidden sm:block">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <div className="relative w-full max-w-[180px] lg:max-w-[220px] xl:max-w-xs hidden md:block">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <input
             type="text"
             value={searchTerm}
@@ -159,8 +160,8 @@ export function CoronaNavbar({
                 setSearchFocused(false);
               }
             }}
-            placeholder="Search queues, bookings, fees, settings..."
-            className="w-full h-9 pl-9 pr-8 text-xs rounded-xl border border-input bg-card text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-brand/30 focus:border-brand transition-all"
+            placeholder="Search queues, bookings..."
+            className="w-full h-8 pl-8 pr-7 text-xs rounded-xl border border-input bg-card text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-brand/30 focus:border-brand transition-all"
           />
           {searchTerm && (
             <button
@@ -213,24 +214,61 @@ export function CoronaNavbar({
         {/* Mobile Search Button */}
         <button
           onClick={() => setMobileSearchOpen((prev) => !prev)}
-          className="p-2 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors sm:hidden cursor-pointer"
+          className="h-8 w-8 flex items-center justify-center rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors md:hidden cursor-pointer shrink-0"
           aria-label="Search"
         >
-          <Search className="h-5 w-5" />
+          <Search className="h-4 w-4" />
+        </button>
+      </div>
+
+      {/* Center: Synchoo Logo (opens Dashboard Overview) */}
+      <div className="shrink-0 flex items-center justify-center px-1">
+        <button
+          type="button"
+          onClick={() => onSelectTab("overview")}
+          title="Open Admin Dashboard"
+          aria-label="Open Admin Dashboard"
+          className="flex items-center justify-center p-1 rounded-xl hover:bg-muted/80 transition-all hover:scale-105 active:scale-95 cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
+        >
+          <img
+            src={synchooSLogo}
+            alt="Synchoo"
+            width={28}
+            height={28}
+            className="h-6 w-6 sm:h-7 sm:w-7 object-contain"
+          />
         </button>
       </div>
 
       {/* Right Controls */}
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+      <div className="flex flex-1 items-center justify-end gap-1.5 sm:gap-2 min-w-0">
+        {/* Storefront Toggle Button */}
+        <Button
+          asChild
+          size="sm"
+          variant="outline"
+          className="h-8 px-2 sm:px-2.5 gap-1 text-xs font-semibold rounded-xl border-border bg-card hover:bg-muted text-foreground shadow-2xs cursor-pointer shrink-0"
+          onClick={() => {
+            if (typeof sessionStorage !== "undefined") {
+              sessionStorage.setItem("synchoo_active_role", "customer");
+            }
+          }}
+        >
+          <Link to="/" title="Go to Storefront">
+            <span className="hidden sm:inline">Storefront</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </Button>
+
         {/* + Quick Action Dropdown */}
         <DropdownMenu open={quickOpen} onOpenChange={setQuickOpen} modal={false}>
           <DropdownMenuTrigger asChild>
             <Button
               size="sm"
-              className="h-9 gap-1.5 text-xs font-semibold rounded-xl bg-brand hover:bg-brand/90 text-brand-foreground shadow-xs cursor-pointer"
+              className="h-8 px-2 sm:px-2.5 gap-1 text-xs font-semibold rounded-xl bg-brand hover:bg-brand/90 text-brand-foreground shadow-xs cursor-pointer shrink-0"
             >
-              <Plus className="h-4 w-4" />
-              <span className="hidden md:inline">Quick Action</span>
+              <Plus className="h-3.5 w-3.5" />
+              <span className="hidden xl:inline">Quick Action</span>
               <ChevronDown className="h-3 w-3 opacity-80" />
             </Button>
           </DropdownMenuTrigger>
@@ -291,7 +329,7 @@ export function CoronaNavbar({
         </DropdownMenu>
 
         {/* Dark / Light Theme Toggle (Directly Switches Website Palette) */}
-        <div className="border-l border-border pl-2 sm:pl-3 flex items-center">
+        <div className="hidden sm:flex border-l border-border pl-2 items-center shrink-0">
           <ThemeToggle className="cursor-pointer" />
         </div>
 
@@ -299,7 +337,7 @@ export function CoronaNavbar({
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <button
-              className="relative h-9 w-9 rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+              className="relative h-8 w-8 rounded-xl border border-border bg-card flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer shrink-0"
               aria-label="View notifications"
             >
               <Bell className="h-4 w-4" />
@@ -371,18 +409,18 @@ export function CoronaNavbar({
         </DropdownMenu>
 
         {/* User Profile Pill & Dropdown (modal={false} prevents scroll locking) */}
-        <div className="flex items-center">
+        <div className="flex items-center shrink-0">
           <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <button
-                className="flex items-center gap-2 px-2 py-1 rounded-xl border border-border bg-card hover:bg-muted transition-colors cursor-pointer outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
+                className="flex items-center gap-1.5 px-1.5 py-1 rounded-xl border border-border bg-card hover:bg-muted transition-colors cursor-pointer outline-hidden focus-visible:ring-2 focus-visible:ring-brand"
                 aria-label="Profile options"
                 title="Administrator Profile & Menu"
               >
-                <div className="h-7 w-7 rounded-lg bg-brand text-brand-foreground font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
+                <div className="h-6 w-6 rounded-lg bg-brand text-brand-foreground font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
                   {(adminName || adminEmail || "A").charAt(0).toUpperCase()}
                 </div>
-                <span className="hidden sm:inline-block text-xs font-semibold text-foreground max-w-[100px] truncate">
+                <span className="hidden xl:inline-block text-xs font-semibold text-foreground max-w-[90px] truncate">
                   {adminName || adminEmail?.split("@")[0] || "Admin"}
                 </span>
               </button>
@@ -410,15 +448,6 @@ export function CoronaNavbar({
               >
                 <Bell className="h-3.5 w-3.5 text-muted-foreground" />
                 Notification Center
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link
-                  to="/"
-                  className="cursor-pointer gap-2 text-xs rounded-lg px-2.5 py-2 hover:bg-muted text-foreground flex items-center"
-                >
-                  <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
-                  Return to Storefront
-                </Link>
               </DropdownMenuItem>
               <DropdownMenuItem
                 onSelect={() => onSelectTab("settings")}
