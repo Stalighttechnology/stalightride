@@ -460,7 +460,7 @@ function Browse() {
       <SiteHeader />
 
       <section className="gradient-hero border-b border-border">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+        <div className="w-full px-4 py-10 sm:px-6 lg:px-8 sm:py-14">
           <Badge
             variant="secondary"
             className="mb-4 rounded-full border border-border bg-card/80 px-3 py-1 text-xs font-medium"
@@ -499,7 +499,7 @@ function Browse() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-4 lg:hidden">
           <Sheet>
             <SheetTrigger asChild>

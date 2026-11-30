@@ -235,7 +235,7 @@ function SafetyCenterPage() {
       <main className="flex-1">
         {/* Hero Section */}
         <div className="border-b border-border bg-gradient-to-b from-red-50/50 via-background to-background dark:from-red-950/20 py-12 px-4 sm:px-6">
-          <div className="mx-auto max-w-5xl text-center space-y-3">
+          <div className="w-full text-center space-y-3">
             <Badge
               variant="outline"
               className="border-red-300 text-red-600 bg-red-50 dark:bg-red-950/40"
@@ -280,7 +280,7 @@ function SafetyCenterPage() {
         </div>
 
         {/* Safety Navigation Sidebar & Content */}
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
           <Tabs defaultValue="breakdown" className="grid grid-cols-1 lg:grid-cols-4 gap-8">
             <aside className="lg:col-span-1 space-y-4">
               <div className="sticky top-20 space-y-4">

@@ -130,7 +130,7 @@ function NewPoolTrip() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
         <Button asChild variant="ghost" size="sm" className="mb-3 rounded-full">
           <Link to="/pooling">
             <ArrowLeft className="mr-1.5 h-4 w-4" /> Back to pooling

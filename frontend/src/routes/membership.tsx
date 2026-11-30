@@ -475,7 +475,7 @@ export function MembershipPage() {
       <SiteHeader />
 
       <main className="flex-1 py-10 px-4 sm:px-6">
-        <div className="mx-auto max-w-5xl space-y-6">
+        <div className="w-full space-y-6">
           {/* Header Banner */}
           <div className="text-center space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-300">

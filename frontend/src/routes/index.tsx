@@ -444,7 +444,7 @@ function Index() {
 
       {/* ————— Services ————— */}
       <section className="cv-auto relative py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
           <div className="mb-10 max-w-2xl">
             <h2 className="font-display text-3xl font-bold sm:text-4xl">
               Everything mobility, one platform
@@ -514,7 +514,7 @@ function Index() {
 
       {/* ————— How it works ————— */}
       <section className="cv-auto relative py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
           <h2 className="font-display text-3xl font-bold sm:text-4xl">How it works</h2>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {[
@@ -550,7 +550,7 @@ function Index() {
 
       {/* ————— Trust ————— */}
       <section className="cv-auto relative py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
           <div className="grid gap-5 md:grid-cols-3">
             {[
               {
@@ -586,7 +586,7 @@ function Index() {
 
       {/* ————— Host CTA ————— */}
       <section className="cv-auto py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
           <div className="aurora glow-border glass-strong relative overflow-hidden p-8 sm:p-14">
             <div className="relative grid gap-10 md:grid-cols-[1.2fr_1fr] md:items-center">
               <div>

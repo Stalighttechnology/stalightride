@@ -177,7 +177,7 @@ export function SiteHeader() {
           )}
 
           {user ? (
-            <DropdownMenu>
+            <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <button className="flex items-center gap-2 rounded-full border border-border bg-background p-1 transition-colors hover:bg-muted cursor-pointer">
                   <Avatar className="h-7 w-7 sm:h-8 sm:w-8">

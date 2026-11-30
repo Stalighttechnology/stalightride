@@ -501,7 +501,7 @@ function CleanerDashboard() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <div className="mx-auto max-w-5xl px-4 py-8 space-y-4">
+        <div className="w-full px-4 py-8 space-y-4">
           <Skeleton className="h-10 w-64" />
           <Skeleton className="h-44 w-full" />
         </div>
@@ -514,7 +514,7 @@ function CleanerDashboard() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+        <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
           <div className="mb-6 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/10 text-brand">
@@ -665,7 +665,7 @@ function CleanerDashboard() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+        <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
           <div className="mb-6 flex items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600">
               <Clock className="h-6 w-6" />
@@ -749,7 +749,7 @@ function CleanerDashboard() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+        <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
           <Card className="border-red-500/30">
             <CardHeader className="bg-red-500/5">
               <div className="flex items-center gap-3">
@@ -804,7 +804,7 @@ function CleanerDashboard() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
         {/* Top Header Card */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-xs">
           <div className="flex items-center gap-3">

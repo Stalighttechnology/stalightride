@@ -168,7 +168,7 @@ function MessagesPage() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
+      <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
         <Button asChild variant="ghost" size="sm" className="mb-3">
           <Link to="/bookings">
             <ArrowLeft className="mr-1 h-4 w-4" />

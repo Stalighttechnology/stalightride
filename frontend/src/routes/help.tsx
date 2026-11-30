@@ -188,7 +188,7 @@ function Help() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
 
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <main className="w-full px-4 py-10 sm:px-6 lg:px-8 sm:py-14">
         <header className="max-w-2xl mb-8">
           <p className="text-xs uppercase tracking-wide text-muted-foreground">Help centre</p>
           <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">

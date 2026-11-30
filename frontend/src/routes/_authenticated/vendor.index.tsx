@@ -691,7 +691,7 @@ function VendorDashboard() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 space-y-6">
+      <main className="w-full px-4 py-8 sm:px-6 lg:px-8 space-y-6">
         {/* Onboarding Banner for Non-Registered Hosts (only after vendor query completes) */}
         {vendorLoaded && !isRegisteredHost && (
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl border border-brand/30 bg-brand/10">
