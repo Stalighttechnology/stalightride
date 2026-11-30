@@ -52,6 +52,7 @@ export function ListPager({
   return (
     <nav aria-label="Pagination" className="mt-6 flex items-center justify-center gap-2">
       <Button
+        type="button"
         variant="outline"
         size="sm"
         disabled={page === 0}
@@ -73,6 +74,7 @@ export function ListPager({
         return (
           <Button
             key={p}
+            type="button"
             variant={isActive ? "default" : "outline"}
             size="sm"
             onClick={() => setPage(p)}
@@ -88,6 +90,7 @@ export function ListPager({
       })}
 
       <Button
+        type="button"
         variant="outline"
         size="sm"
         disabled={page + 1 >= pages}
