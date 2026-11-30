@@ -524,7 +524,7 @@ export function CoronaDashboardOverview({
         </div>
 
         {/* Order Table */}
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto min-h-[430px]">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-border text-muted-foreground font-semibold">
