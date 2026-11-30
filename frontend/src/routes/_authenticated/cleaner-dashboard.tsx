@@ -1115,7 +1115,14 @@ function CleanerDashboard() {
               <Card className="p-4 space-y-4">
                 <h3 className="font-semibold text-sm mb-2">Past Completed Washes</h3>
                 {pastJobs.length === 0 ? (
-                  <p className="text-xs text-muted-foreground">No completed washes yet.</p>
+                  <div className="flex min-h-[160px] flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-muted/20 px-4 py-8 text-center">
+                    <p className="font-display text-lg font-semibold text-foreground">
+                      No completed washes yet
+                    </p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Your finished wash jobs and payouts will appear here.
+                    </p>
+                  </div>
                 ) : (
                   <div className="space-y-2">
                     {pastJobs.map((c) => (

@@ -1,6 +1,6 @@
 import { CityPicker } from "@/components/city-picker";
 import { DatePicker } from "@/components/ui/date-picker";
-import { createFileRoute, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, useRef } from "react";
 import { api } from "@/lib/api";
 import { useSession } from "@/hooks/use-session";
@@ -38,6 +38,10 @@ import {
   Camera,
   Eye,
   Check,
+  Lock,
+  ArrowRight,
+  UserCog,
+  Wallet,
 } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useConfirm } from "@/components/confirm-dialog";
@@ -454,20 +458,95 @@ function DriverDashboard() {
     setForm({ ...form, trip_types: updated });
   };
 
+  if (!driver || vs !== "approved") {
+    return (
+      <div className="min-h-screen bg-background">
+        <SiteHeader />
+        <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
+          <Card className="border-border/80 shadow-sm">
+            <CardContent className="flex flex-col items-center p-8 text-center sm:p-10">
+              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <Lock className="h-7 w-7" />
+              </div>
+              <VerifyBadge status={vs} />
+              <h1 className="mt-4 font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+                {vs === "pending"
+                  ? "Verification Under Review"
+                  : vs === "rejected"
+                    ? "Verification Needs Attention"
+                    : "Driver Dashboard Locked"}
+              </h1>
+              <p className="mt-2 max-w-md text-sm text-muted-foreground">
+                {vs === "pending"
+                  ? "Your driving licence and driver profile are currently being reviewed by our compliance team. Your dashboard will unlock automatically once approved."
+                  : vs === "rejected"
+                    ? "Your previous verification submission was not approved. Please update your Driver Profile & Driving Licence details to resubmit."
+                    : "Complete your Driver Profile and Driving Licence verification to unlock hire requests, availability controls, and earnings."}
+              </p>
+
+              {driver && vs === "rejected" && driver.rejection_reason && (
+                <div className="mt-4 w-full rounded-xl border border-destructive/40 bg-destructive/5 p-3 text-left text-sm text-destructive">
+                  <p className="font-medium">Rejection reason</p>
+                  <p className="mt-0.5 text-xs">{driver.rejection_reason}</p>
+                </div>
+              )}
+
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <Button asChild size="lg" className="gap-2 rounded-xl px-6">
+                  <Link to="/profile">
+                    Get Verified
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="font-display text-3xl font-semibold">Driver dashboard</h1>
-            <p className="text-sm text-muted-foreground">
-              {driver
-                ? "Manage your profile, availability and hire requests."
-                : "Create your driver profile to start getting hired."}
-            </p>
+      <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-5">
+          <div className="flex items-center gap-3.5">
+            <Avatar className="h-12 w-12 ring-2 ring-emerald-500/30 shadow-xs">
+              <AvatarImage src={driver.photo_url || undefined} />
+              <AvatarFallback className="bg-emerald-500/10 text-emerald-700 font-semibold">
+                {(driver.full_name || "D").charAt(0).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+                  Driver Dashboard
+                </h1>
+                <VerifyBadge status={vs} />
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {driver.full_name}
+                {driver.city ? ` · ${driver.city}` : ""}
+                {driver.daily_rate ? ` · ${currency(driver.daily_rate)}/day` : ""}
+              </p>
+            </div>
           </div>
-          <VerifyBadge status={vs} />
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild variant="outline" size="sm" className="gap-1.5 rounded-xl">
+              <Link to="/wallet">
+                <Wallet className="h-4 w-4" />
+                Earnings
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="sm" className="gap-1.5 rounded-xl">
+              <Link to="/profile">
+                <UserCog className="h-4 w-4" />
+                Driver Profile &amp; DL
+              </Link>
+            </Button>
+          </div>
         </div>
 
         {/* Pending Hires Action Banner */}
@@ -652,217 +731,6 @@ function DriverDashboard() {
           </div>
         )}
 
-        <Card>
-          <CardContent className="p-6">
-            <h2 className="font-display text-lg font-semibold">
-              Driver profile &amp; verification
-            </h2>
-            <p className="mb-4 text-xs text-muted-foreground">
-              Changing your licence or ID documents sends your profile back for admin review.
-            </p>
-            <form onSubmit={save} className="space-y-4">
-              <div className="flex items-center gap-4">
-                <Avatar className="h-16 w-16 ring-2 ring-border/80 shadow-xs">
-                  <AvatarImage src={form.photo_url || undefined} />
-                  <AvatarFallback>{(form.full_name || "D").charAt(0).toUpperCase()}</AvatarFallback>
-                </Avatar>
-                <div>
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-medium text-foreground shadow-xs transition-colors hover:bg-accent hover:border-primary/50">
-                    <Camera className="h-3.5 w-3.5 text-primary" />
-                    Upload photo
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (e.target) e.target.value = "";
-                        if (f) uploadPhoto(f);
-                      }}
-                    />
-                  </label>
-                  <p className="mt-1 text-[11px] text-muted-foreground">JPG, PNG or WebP</p>
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <Label>Full name</Label>
-                  <Input
-                    value={form.full_name}
-                    onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-                    required
-                  />
-                </div>
-                <div>
-                  <Label>Phone</Label>
-                  <Input
-                    value={form.phone ?? ""}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <Label>City</Label>
-                  <CityPicker value={form.city} onChange={(c) => setForm({ ...form, city: c })} />
-                </div>
-                <div>
-                  <Label>Years of experience</Label>
-                  <Input
-                    type="number"
-                    min={0}
-                    value={form.experience_years}
-                    onChange={(e) => setForm({ ...form, experience_years: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <Label>Hourly rate (₹)</Label>
-                  <Input
-                    type="number"
-                    min={0}
-                    value={form.hourly_rate}
-                    onChange={(e) => setForm({ ...form, hourly_rate: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <Label>Daily rate (₹)</Label>
-                  <Input
-                    type="number"
-                    min={0}
-                    value={form.daily_rate}
-                    onChange={(e) => setForm({ ...form, daily_rate: e.target.value })}
-                    required
-                  />
-                </div>
-                <div>
-                  <Label>Languages (comma separated)</Label>
-                  <Input
-                    value={
-                      Array.isArray(form.languages) ? form.languages.join(", ") : form.languages
-                    }
-                    onChange={(e) => setForm({ ...form, languages: e.target.value })}
-                    placeholder="Hindi, English, Telugu"
-                  />
-                </div>
-                <div>
-                  <Label>Vehicle types you drive</Label>
-                  <Input
-                    value={
-                      Array.isArray(form.vehicle_types)
-                        ? form.vehicle_types.join(", ")
-                        : form.vehicle_types
-                    }
-                    onChange={(e) => setForm({ ...form, vehicle_types: e.target.value })}
-                    placeholder="Hatchback, Sedan, SUV"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <Label>Trip types</Label>
-                <div className="mt-2 flex flex-wrap gap-4">
-                  {TRIP_TYPE_OPTIONS.map((type) => (
-                    <label
-                      key={type}
-                      className="flex cursor-pointer items-center gap-2 text-sm capitalize"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={Array.isArray(form.trip_types) && form.trip_types.includes(type)}
-                        onChange={() => toggleTripType(type)}
-                        className="h-4 w-4 rounded border-input accent-primary"
-                      />
-                      {type}
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <Label>Service area (e.g. Bangalore + 100 km)</Label>
-                <Input
-                  value={form.service_area ?? ""}
-                  onChange={(e) => setForm({ ...form, service_area: e.target.value })}
-                  placeholder="Bangalore + 100 km"
-                />
-              </div>
-
-              <div>
-                <Label>About you</Label>
-                <Textarea
-                  rows={3}
-                  value={form.bio ?? ""}
-                  onChange={(e) => setForm({ ...form, bio: e.target.value })}
-                  placeholder="Experience, routes you know well, driving style…"
-                />
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <Label>Licence number</Label>
-                  <Input
-                    value={form.dl_number ?? ""}
-                    disabled={locked}
-                    onChange={(e) => setForm({ ...form, dl_number: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <Label>Licence expiry</Label>
-                  <DatePicker
-                    value={form.dl_expiry ?? ""}
-                    disabled={locked}
-                    onChange={(d) => setForm({ ...form, dl_expiry: d })}
-                    minDate={new Date()}
-                    placeholder="Select licence expiry"
-                    className="mt-1.5"
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-3">
-                <DocUpload
-                  label="Licence front"
-                  path={form.dl_front_url}
-                  signed={form.dl_front_url ? docUrls[form.dl_front_url] : null}
-                  disabled={locked}
-                  onFile={async (f) => {
-                    const p = await uploadDoc("dl-front", f);
-                    if (p) setForm((cur: any) => ({ ...cur, dl_front_url: p }));
-                  }}
-                />
-                <DocUpload
-                  label="Licence back"
-                  path={form.dl_back_url}
-                  signed={form.dl_back_url ? docUrls[form.dl_back_url] : null}
-                  disabled={locked}
-                  onFile={async (f) => {
-                    const p = await uploadDoc("dl-back", f);
-                    if (p) setForm((cur: any) => ({ ...cur, dl_back_url: p }));
-                  }}
-                />
-                <DocUpload
-                  label="Government ID"
-                  path={form.id_document_url}
-                  signed={form.id_document_url ? docUrls[form.id_document_url] : null}
-                  disabled={locked}
-                  onFile={async (f) => {
-                    const p = await uploadDoc("id", f);
-                    if (p) setForm((cur: any) => ({ ...cur, id_document_url: p }));
-                  }}
-                />
-              </div>
-
-              <Button type="submit" disabled={saving}>
-                {saving ? "Saving…" : driver ? "Save profile" : "Submit for verification"}
-              </Button>
-              {locked && (
-                <p className="text-xs text-muted-foreground">
-                  Documents are locked while your profile is under review.
-                </p>
-              )}
-            </form>
-          </CardContent>
-        </Card>
-
         <section>
           <h2 className="font-display text-xl font-semibold">Hire requests</h2>
           {!loaded && <Skeleton className="mt-4 h-32 rounded-2xl" />}
@@ -888,10 +756,18 @@ function DriverDashboard() {
               </TabsList>
 
               <TabsContent value="upcoming">
-                {upcomingHires.length === 0 && (
-                  <p className="mt-3 text-sm text-muted-foreground">No upcoming confirmed hires.</p>
-                )}
-                <ul className="mt-4 grid gap-3">
+                {upcomingHires.length === 0 ? (
+                  <div className="mt-4 flex min-h-[220px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-12 text-center">
+                    <CalendarCheck className="mb-3 h-10 w-10 text-muted-foreground/60" />
+                    <p className="font-display text-xl font-semibold text-foreground">
+                      No upcoming confirmed hires
+                    </p>
+                    <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
+                      Accepted hire requests will appear here once customers confirm their booking.
+                    </p>
+                  </div>
+                ) : (
+                  <ul className="mt-4 grid gap-3">
                   {upcomingHires.map((h) => (
                     <Card key={h.id}>
                       <CardContent className="p-4">
@@ -950,16 +826,23 @@ function DriverDashboard() {
                       </CardContent>
                     </Card>
                   ))}
-                </ul>
+                  </ul>
+                )}
               </TabsContent>
 
               <TabsContent value="history">
-                {historyHires.length === 0 && (
-                  <p className="mt-3 text-sm text-muted-foreground">
-                    No completed or cancelled hires yet.
-                  </p>
-                )}
-                <ul className="mt-4 grid gap-3">
+                {historyHires.length === 0 ? (
+                  <div className="mt-4 flex min-h-[220px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-12 text-center">
+                    <Clock className="mb-3 h-10 w-10 text-muted-foreground/60" />
+                    <p className="font-display text-xl font-semibold text-foreground">
+                      No completed or cancelled hires yet
+                    </p>
+                    <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
+                      Your past trips, payouts, and cancelled hire records will show up here.
+                    </p>
+                  </div>
+                ) : (
+                  <ul className="mt-4 grid gap-3">
                   {historyHires.map((h) => (
                     <Card key={h.id}>
                       <CardContent className="p-4">
@@ -1010,15 +893,24 @@ function DriverDashboard() {
                       </CardContent>
                     </Card>
                   ))}
-                </ul>
+                  </ul>
+                )}
                 <ListPager {...historyPager} />
               </TabsContent>
 
               <TabsContent value="ratings">
-                {ratings.length === 0 && (
-                  <p className="mt-3 text-sm text-muted-foreground">No ratings yet.</p>
-                )}
-                <ul className="mt-4 grid gap-3">
+                {ratings.length === 0 ? (
+                  <div className="mt-4 flex min-h-[220px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-12 text-center">
+                    <Star className="mb-3 h-10 w-10 text-muted-foreground/60" />
+                    <p className="font-display text-xl font-semibold text-foreground">
+                      No ratings yet
+                    </p>
+                    <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
+                      Customer reviews and star ratings from completed hires will appear here.
+                    </p>
+                  </div>
+                ) : (
+                  <ul className="mt-4 grid gap-3">
                   {ratings.map((r) => (
                     <Card key={r.id}>
                       <CardContent className="p-4">
@@ -1095,7 +987,8 @@ function DriverDashboard() {
                       </CardContent>
                     </Card>
                   ))}
-                </ul>
+                  </ul>
+                )}
                 <ListPager {...ratingsPager} />
               </TabsContent>
             </Tabs>

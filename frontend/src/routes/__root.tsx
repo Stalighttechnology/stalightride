@@ -141,6 +141,16 @@ function RootComponent() {
     return () => sub.subscription.unsubscribe();
   }, [queryClient, router]);
 
+  // Ensure stale body scroll/pointer locks from unmounted overlays never trap navigation
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    if (!document.querySelector('[role="dialog"]')) {
+      document.body.style.pointerEvents = "";
+      document.body.style.overflow = "";
+      document.body.removeAttribute("data-scroll-locked");
+    }
+  }, [pathname]);
+
   const isAdminRoute = pathname.startsWith("/admin");
 
   if (isAdminRoute) {

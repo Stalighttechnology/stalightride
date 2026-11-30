@@ -8,7 +8,15 @@ export function useIsAdmin() {
   const { user } = useSession();
   const [isAdmin, setIsAdmin] = useState<boolean>(() => {
     if (!user) return false;
-    return adminCache.get(user.id) ?? false;
+    if (adminCache.has(user.id)) return adminCache.get(user.id)!;
+    try {
+      const cached = window.sessionStorage.getItem(`synchoo_is_admin_${user.id}`);
+      if (cached === "true") return true;
+      if (cached === "false") return false;
+    } catch {
+      // ignore storage errors
+    }
+    return false;
   });
 
   useEffect(() => {
@@ -30,6 +38,11 @@ export function useIsAdmin() {
       .then(({ data }) => {
         const result = !!data;
         adminCache.set(user.id, result);
+        try {
+          window.sessionStorage.setItem(`synchoo_is_admin_${user.id}`, String(result));
+        } catch {
+          // ignore storage errors
+        }
         setIsAdmin(result);
       });
   }, [user?.id]);

@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ListPager, usePage } from "@/components/list-pager";
 import { currency } from "@/lib/format";
 import { toast } from "sonner";
-import { IndianRupee, TrendingUp, Percent, Wallet, PieChart, Save } from "lucide-react";
+import { IndianRupee, TrendingUp, Percent, Wallet, PieChart, Save, Receipt, RefreshCw } from "lucide-react";
 
 export function RevenueCommissionsTab() {
   const pager = usePage(1);
@@ -23,6 +23,11 @@ export function RevenueCommissionsTab() {
   const [revenueStats, setRevenueStats] = useState({
     gmv: 0,
     platformRevenue: 0,
+    commissionTotal: 0,
+    serviceFeeTotal: 0,
+    gstCollected: 0,
+    commissionGst: 0,
+    totalGst: 0,
     providerPayouts: 0,
     refunds: 0,
     serviceBreakdown: {
@@ -60,6 +65,11 @@ export function RevenueCommissionsTab() {
       setRevenueStats({
         gmv: Number(a.gmv || 0),
         platformRevenue: Number(a.platform_revenue || 0),
+        commissionTotal: Number(a.commission_total || 0),
+        serviceFeeTotal: Number(a.service_fee_total || 0),
+        gstCollected: Number(a.gst_collected || 0),
+        commissionGst: Number(a.commission_gst || 0),
+        totalGst: Number(a.total_gst || 0),
         providerPayouts: Number(a.provider_payouts || 0),
         refunds: Number(a.refunds || 0),
         serviceBreakdown: {
@@ -111,8 +121,24 @@ export function RevenueCommissionsTab() {
 
   return (
     <div className="mt-4 space-y-6">
+      <div className="flex items-center justify-between">
+        <p className="text-xs text-muted-foreground">
+          Live commission, service fee, and GST totals across all paid bookings.
+        </p>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={loadData}
+          className="h-8 px-3 text-xs gap-1.5"
+        >
+          <RefreshCw className="h-3.5 w-3.5" />
+          Refresh revenue
+        </Button>
+      </div>
+
       {/* Top Revenue Stats Grid */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         <Card className="p-4">
           <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
             <TrendingUp className="h-4 w-4 text-emerald-500" /> Gross Booking Volume (GMV)
@@ -130,7 +156,21 @@ export function RevenueCommissionsTab() {
           <p className="font-display text-2xl font-bold mt-1 text-brand">
             {currency(revenueStats.platformRevenue)}
           </p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">From platform commission</p>
+          <p className="text-[11px] text-muted-foreground mt-0.5">
+            Comm: {currency(revenueStats.commissionTotal)} · Fee: {currency(revenueStats.serviceFeeTotal)}
+          </p>
+        </Card>
+
+        <Card className="p-4">
+          <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+            <Receipt className="h-4 w-4 text-purple-500" /> Total GST Collected
+          </div>
+          <p className="font-display text-2xl font-bold mt-1 text-foreground">
+            {currency(revenueStats.totalGst)}
+          </p>
+          <p className="text-[11px] text-muted-foreground mt-0.5">
+            Booking GST: {currency(revenueStats.gstCollected)} · Comm GST: {currency(revenueStats.commissionGst)}
+          </p>
         </Card>
 
         <Card className="p-4">

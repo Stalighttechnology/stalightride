@@ -92,7 +92,7 @@ function Bookings() {
   const load = async () => {
     if (!user) return;
     // vehicle_locations comes back only for confirmed or completed bookings (row-level security, migration 0036).
-    const sel = "*, vehicles(id,title,city,vehicle_images(url,sort_order),vehicle_locations(address,lat,lng))";
+    const sel = "*, vehicles(id,title,category,city,vehicle_images(url,sort_order),vehicle_locations(address,lat,lng))";
     const [c, v, w, p] = await Promise.all([
       api
         .from("bookings")
@@ -360,9 +360,11 @@ function Progress({ b }: { b: any }) {
         {isTimeout && (
           <Button asChild size="sm" variant="outline" className="h-7 rounded-full text-xs">
             <Link
-              to="/browse"
+              to="/similar-vehicles"
               search={{
+                vehicleId: b.vehicles?.id ?? b.vehicle_id,
                 city: b.vehicles?.city,
+                category: b.vehicles?.category,
                 from: b.start_date,
                 to: b.end_date,
                 pickupTime: b.pickup_time,

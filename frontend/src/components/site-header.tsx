@@ -23,6 +23,7 @@ import {
   Users,
   Droplets,
   Menu,
+  ArrowRight,
 } from "lucide-react";
 import { useSidebar } from "@/components/ui/sidebar";
 import {
@@ -76,7 +77,7 @@ const ROLE_NAV_PILLS: Record<string, NavPill[]> = {
 
 export function SiteHeader() {
   const { user } = useSession();
-  const { activeRole, currentRoleInfo, isDriver, switchRole } = useActiveRole();
+  const { activeRole, currentRoleInfo, isDriver, isAdmin, switchRole } = useActiveRole();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const { toggleSidebar, openMobile, isMobile } = useSidebar();
@@ -155,6 +156,23 @@ export function SiteHeader() {
           <ThemeToggle className="hidden sm:inline-flex" />
           <InstallPwaButton className="hidden lg:inline-flex" />
 
+          {/* Quick Admin Console Toggle for admins viewing storefront */}
+          {user && isAdmin && (
+            <Button
+              asChild
+              size="sm"
+              variant="outline"
+              className="hidden sm:inline-flex h-8 px-2.5 gap-1.5 text-xs font-semibold rounded-full border border-brand/30 bg-brand/10 text-brand hover:bg-brand/20 shadow-2xs transition-colors cursor-pointer"
+              onClick={() => switchRole("admin")}
+            >
+              <Link to="/admin">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>Admin</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </Button>
+          )}
+
           {/* Quick Driver Console Toggle for verified drivers */}
           {user && isDriver && (
             <Button
@@ -177,9 +195,12 @@ export function SiteHeader() {
           )}
 
           {user ? (
-            <DropdownMenu>
+            <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-2 rounded-full border border-border bg-background p-1 transition-colors hover:bg-muted cursor-pointer">
+                <button
+                  type="button"
+                  className="flex items-center gap-2 rounded-full border border-border bg-background p-1 transition-colors hover:bg-muted cursor-pointer"
+                >
                   <Avatar className="h-7 w-7 sm:h-8 sm:w-8">
                     <AvatarImage src={user.user_metadata?.avatar_url} />
                     <AvatarFallback className="bg-muted text-foreground text-xs">

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 import { usePage, ListPager } from "@/components/list-pager";
+import { EmptyState } from "@/components/empty-state";
 import { useSession } from "@/hooks/use-session";
 import { SiteHeader } from "@/components/site-header";
 import { MapPicker } from "@/components/map-picker";
@@ -337,17 +338,19 @@ function PoolingPage() {
           <div className="mt-8">
             <h2 className="font-display text-xl font-semibold">{heading}</h2>
             {results!.length === 0 && (
-              <Card className="mt-3">
-                <CardContent className="space-y-2 p-6 text-sm text-muted-foreground">
-                  <p>No driver is covering at least {MATCH_THRESHOLD}% of your route right now.</p>
-                  <p>Try a different date, or offer your own ride and let others join you.</p>
-                  <Button asChild size="sm" variant="outline" className="mt-2 rounded-full">
+              <EmptyState
+                className="mt-4"
+                icon={Search}
+                title={`No matching rides found`}
+                description={`No driver is covering at least ${MATCH_THRESHOLD}% of your route right now. Try a different date, or offer your own ride and let others join you.`}
+                action={
+                  <Button asChild variant="outline" className="rounded-full">
                     <Link to="/pooling/new">
                       Offer a ride <ArrowRight className="ml-1.5 h-4 w-4" />
                     </Link>
                   </Button>
-                </CardContent>
-              </Card>
+                }
+              />
             )}
             <div className="mt-4 space-y-4">
               {(results ?? []).map(({ trip, match }) => {

@@ -486,8 +486,31 @@ def main():
                 [pid, name, phone, city, bio, exp, langs, vtypes, avatar_rel, hr, dr,
                  f"KA01202000{100+idx}", rating, rcnt, ttypes, area],
             )
+            dl_num = f"KA01202000{100+idx}"
             if avatar_rel:
-                cur.execute("UPDATE profiles SET full_name=%s, avatar_url=%s WHERE id=%s::uuid", [name, avatar_rel, pid])
+                cur.execute(
+                    """
+                    UPDATE profiles
+                    SET full_name=%s, avatar_url=%s,
+                        dl_status=CASE WHEN dl_status='none' THEN 'approved' ELSE dl_status END,
+                        dl_number=COALESCE(dl_number, %s),
+                        dl_expiry=COALESCE(dl_expiry, '2030-12-31')
+                    WHERE id=%s::uuid
+                    """,
+                    [name, avatar_rel, dl_num, pid],
+                )
+            else:
+                cur.execute(
+                    """
+                    UPDATE profiles
+                    SET full_name=%s,
+                        dl_status=CASE WHEN dl_status='none' THEN 'approved' ELSE dl_status END,
+                        dl_number=COALESCE(dl_number, %s),
+                        dl_expiry=COALESCE(dl_expiry, '2030-12-31')
+                    WHERE id=%s::uuid
+                    """,
+                    [name, dl_num, pid],
+                )
 
         # 5. Ensure all wash_services have clean descriptions
         wash_updates = [

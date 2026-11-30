@@ -27,6 +27,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ListPager, usePage } from "@/components/list-pager";
+import { BookingLogDrawer, type BookingKind } from "@/components/admin/booking-log-drawer";
 import { currency } from "@/lib/utils";
 
 interface CoronaDashboardOverviewProps {
@@ -47,6 +48,17 @@ interface CoronaDashboardOverviewProps {
   recentBookings: any[];
   reportedReviewsCount?: number;
   searchTerm?: string;
+  revenueAgg?: {
+    gmv?: number;
+    platform_revenue?: number;
+    commission_total?: number;
+    total_gst?: number;
+    provider_payouts?: number;
+    rentals_volume?: number;
+    driver_volume?: number;
+    wash_volume?: number;
+    pool_volume?: number;
+  } | null;
 }
 
 export function CoronaDashboardOverview({
@@ -55,6 +67,7 @@ export function CoronaDashboardOverview({
   recentBookings,
   reportedReviewsCount = 0,
   searchTerm = "",
+  revenueAgg = null,
 }: CoronaDashboardOverviewProps) {
   // Interactive To-do List (Persisted in localStorage, matches Corona to-do widget)
   const [todos, setTodos] = useState<{ id: string; text: string; completed: boolean }[]>(() => {
@@ -80,6 +93,11 @@ export function CoronaDashboardOverview({
   const [newTodo, setNewTodo] = useState("");
   const [orderFilter, setOrderFilter] = useState("all");
   const [orderSearch, setOrderSearch] = useState("");
+  const [selectedOrder, setSelectedOrder] = useState<{
+    id: string;
+    kind: BookingKind;
+    title?: string;
+  } | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -132,6 +150,34 @@ export function CoronaDashboardOverview({
     return filteredOrders.slice(overviewPager.from, overviewPager.to + 1);
   }, [filteredOrders, overviewPager.from, overviewPager.to]);
 
+  const renderStatusBadge = (status?: string) => {
+    const s = (status || "").toLowerCase();
+    if (s === "cancelled" || s === "rejected") {
+      return <Badge variant="destructive">{status}</Badge>;
+    }
+    if (s === "confirmed" || s === "completed") {
+      return (
+        <Badge
+          variant="secondary"
+          className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
+        >
+          {status}
+        </Badge>
+      );
+    }
+    if (s === "pending" || s === "requested") {
+      return (
+        <Badge
+          variant="outline"
+          className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30"
+        >
+          {status}
+        </Badge>
+      );
+    }
+    return <Badge variant="outline">{status || "active"}</Badge>;
+  };
+
   return (
     <div className="space-y-6 animate-fade-in">
       {/* 1. Top 4 Stat KPI Cards */}
@@ -142,7 +188,7 @@ export function CoronaDashboardOverview({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-display text-2xl font-bold text-foreground">
-                  {currency(stats.totalRevenue || 128450)}
+                  {currency(stats.totalRevenue || 0)}
                 </h3>
                 <span className="inline-flex items-center text-xs font-semibold text-emerald-500">
                   <ArrowUpRight className="h-3.5 w-3.5" /> +14.2%
@@ -164,7 +210,7 @@ export function CoronaDashboardOverview({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-display text-2xl font-bold text-foreground">
-                  {currency(stats.platformCommission || 28540)}
+                  {currency(stats.platformCommission || 0)}
                 </h3>
                 <span className="inline-flex items-center text-xs font-semibold text-emerald-500">
                   <ArrowUpRight className="h-3.5 w-3.5" /> +8.6%
@@ -242,93 +288,82 @@ export function CoronaDashboardOverview({
               </span>
             </div>
 
-            {/* Circular Donut Visual */}
-            <div className="py-4 flex flex-col items-center justify-center">
-              <div className="relative h-44 w-44 flex items-center justify-center">
-                <svg className="h-full w-full -rotate-90" viewBox="0 0 100 100">
-                  {/* Background Circle */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    fill="transparent"
-                    stroke="currentColor"
-                    strokeWidth="12"
-                    className="text-muted"
-                  />
-                  {/* Segment 1: Self-Drive Rentals (60%) */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    fill="transparent"
-                    stroke="#6366f1"
-                    strokeWidth="12"
-                    strokeDasharray="150.8 251.3"
-                    strokeDashoffset="0"
-                  />
-                  {/* Segment 2: Chauffeur Hires (22%) */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    fill="transparent"
-                    stroke="#10b981"
-                    strokeWidth="12"
-                    strokeDasharray="55.3 251.3"
-                    strokeDashoffset="-150.8"
-                  />
-                  {/* Segment 3: Doorstep Washes (12%) */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    fill="transparent"
-                    stroke="#0ea5e9"
-                    strokeWidth="12"
-                    strokeDasharray="30.1 251.3"
-                    strokeDashoffset="-206.1"
-                  />
-                  {/* Segment 4: Corporate Travel (6%) */}
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="40"
-                    fill="transparent"
-                    stroke="#a855f7"
-                    strokeWidth="12"
-                    strokeDasharray="15.1 251.3"
-                    strokeDashoffset="-236.2"
-                  />
-                </svg>
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="text-2xl font-black text-foreground">100%</span>
-                  <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-                    Distributed
-                  </span>
-                </div>
-              </div>
+            {/* Circular Donut Visual (Dynamic from admin_revenue_aggregates) */}
+            {(() => {
+              const rentals = Number(revenueAgg?.rentals_volume || 0);
+              const drivers = Number(revenueAgg?.driver_volume || 0);
+              const washes = Number(revenueAgg?.wash_volume || 0);
+              const pooling = Number(revenueAgg?.pool_volume || 0);
+              const total = rentals + drivers + washes + pooling;
+              const C = 251.327;
+              const segments = [
+                { label: "Rentals", value: rentals, color: "#6366f1", dot: "bg-brand" },
+                { label: "Drivers", value: drivers, color: "#10b981", dot: "bg-emerald-500" },
+                { label: "Car Wash", value: washes, color: "#0ea5e9", dot: "bg-sky-500" },
+                { label: "Carpool", value: pooling, color: "#a855f7", dot: "bg-purple-500" },
+              ];
+              let offset = 0;
+              return (
+                <div className="py-4 flex flex-col items-center justify-center">
+                  <div className="relative h-44 w-44 flex items-center justify-center">
+                    <svg className="h-full w-full -rotate-90" viewBox="0 0 100 100">
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="40"
+                        fill="transparent"
+                        stroke="currentColor"
+                        strokeWidth="12"
+                        className="text-muted"
+                      />
+                      {total > 0 &&
+                        segments.map((seg) => {
+                          const len = (seg.value / total) * C;
+                          const dashOffset = -offset;
+                          offset += len;
+                          if (len <= 0) return null;
+                          return (
+                            <circle
+                              key={seg.label}
+                              cx="50"
+                              cy="50"
+                              r="40"
+                              fill="transparent"
+                              stroke={seg.color}
+                              strokeWidth="12"
+                              strokeDasharray={`${len.toFixed(2)} ${C.toFixed(2)}`}
+                              strokeDashoffset={dashOffset.toFixed(2)}
+                            />
+                          );
+                        })}
+                    </svg>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                      <span className="text-2xl font-black text-foreground">
+                        {total > 0 ? "100%" : "0%"}
+                      </span>
+                      <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                        {total > 0 ? "Distributed" : "No Volume"}
+                      </span>
+                    </div>
+                  </div>
 
-              {/* Donut Legend */}
-              <div className="mt-4 grid grid-cols-2 gap-2 text-xs w-full">
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-brand" />
-                  <span className="text-muted-foreground">Rentals (60%)</span>
+                  {/* Donut Legend */}
+                  <div className="mt-4 grid grid-cols-2 gap-2 text-xs w-full">
+                    {segments.map((seg) => {
+                      const pct = total > 0 ? Math.round((seg.value / total) * 100) : 0;
+                      return (
+                        <div key={seg.label} className="flex items-center gap-1.5">
+                          <span className={`h-2.5 w-2.5 rounded-full ${seg.dot}`} />
+                          <span className="text-muted-foreground">
+                            {seg.label} ({pct}%)
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                  <span className="text-muted-foreground">Chauffeurs (22%)</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-sky-500" />
-                  <span className="text-muted-foreground">Car Wash (12%)</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-purple-500" />
-                  <span className="text-muted-foreground">Corporate (6%)</span>
-                </div>
-              </div>
-            </div>
+              );
+            })()}
           </div>
 
           {/* Breakdown Items */}
@@ -336,28 +371,28 @@ export function CoronaDashboardOverview({
             <div className="p-3 rounded-xl bg-muted/50 border border-border flex items-center justify-between">
               <div>
                 <h4 className="text-xs font-semibold text-foreground">
-                  Host & Fleet Earnings
+                  Host & Driver Payouts
                 </h4>
                 <p className="text-[10px] text-muted-foreground">
-                  85-90% Escrow disbursement
+                  Disbursed to partners
                 </p>
               </div>
               <span className="text-xs font-bold text-foreground">
-                {currency(stats.totalRevenue ? stats.totalRevenue * 0.85 : 109180)}
+                {currency(Number(revenueAgg?.provider_payouts || 0))}
               </span>
             </div>
 
             <div className="p-3 rounded-xl bg-muted/50 border border-border flex items-center justify-between">
               <div>
                 <h4 className="text-xs font-semibold text-foreground">
-                  Platform Commission
+                  Platform Commission & GST
                 </h4>
                 <p className="text-[10px] text-muted-foreground">
-                  10% + 5% service fee + GST
+                  Comm: {currency(Number(revenueAgg?.commission_total || 0))} · GST: {currency(Number(revenueAgg?.total_gst || 0))}
                 </p>
               </div>
               <span className="text-xs font-bold text-emerald-500">
-                {currency(stats.platformCommission || 28540)}
+                {currency(stats.platformCommission || 0)}
               </span>
             </div>
           </div>
@@ -399,27 +434,12 @@ export function CoronaDashboardOverview({
                       </h4>
                       <p className="text-[11px] text-muted-foreground truncate">
                         ID: {b.id?.slice(0, 8)} · Pickup: {b.start_date || "Today"} ·{" "}
-                        {currency(b.total_amount || 2400)}
+                        {currency(Number(b.total_price ?? b.total_amount ?? 0))}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <Badge
-                      variant={
-                        b.status === "confirmed"
-                          ? "secondary"
-                          : b.status === "completed"
-                            ? "outline"
-                            : "default"
-                      }
-                      className={
-                        b.status === "confirmed"
-                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
-                          : ""
-                      }
-                    >
-                      {b.status || "active"}
-                    </Badge>
+                    {renderStatusBadge(b.status)}
                   </div>
                 </div>
               ))}
@@ -539,7 +559,7 @@ export function CoronaDashboardOverview({
         </div>
 
         {/* Order Table */}
-        <div className="overflow-x-auto inapp-scroll">
+        <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-border text-muted-foreground font-semibold">
@@ -560,7 +580,19 @@ export function CoronaDashboardOverview({
                   className="hover:bg-muted/50 transition-colors"
                 >
                   <td className="py-3.5 px-3 font-mono text-[11px] font-semibold text-brand">
-                    #{ord.id?.slice(0, 8)}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedOrder({
+                          id: ord.id,
+                          kind: "rental",
+                          title: ord.vehicles?.title || "Self-Drive Vehicle",
+                        })
+                      }
+                      className="hover:underline cursor-pointer"
+                    >
+                      #{ord.id?.slice(0, 8)}
+                    </button>
                   </td>
                   <td className="py-3.5 px-3">
                     <div className="flex items-center gap-2">
@@ -576,7 +608,7 @@ export function CoronaDashboardOverview({
                     {ord.vehicles?.title || "Self-Drive Vehicle"}
                   </td>
                   <td className="py-3.5 px-3 font-bold text-foreground">
-                    {currency(ord.total_amount || 2000)}
+                    {currency(Number(ord.total_price ?? ord.total_amount ?? 0))}
                   </td>
                   <td className="py-3.5 px-3 text-muted-foreground">
                     {ord.payment_status === "paid" ? (
@@ -591,23 +623,21 @@ export function CoronaDashboardOverview({
                     {ord.start_date} {ord.end_date ? `→ ${ord.end_date}` : ""}
                   </td>
                   <td className="py-3.5 px-3">
-                    <Badge
-                      variant={ord.status === "confirmed" ? "secondary" : "outline"}
-                      className={
-                        ord.status === "confirmed"
-                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
-                          : ""
-                      }
-                    >
-                      {ord.status}
-                    </Badge>
+                    {renderStatusBadge(ord.status)}
                   </td>
                   <td className="py-3.5 px-3 text-right">
                     <Button
-                      onClick={() => onSelectTab("bookings")}
+                      type="button"
+                      onClick={() =>
+                        setSelectedOrder({
+                          id: ord.id,
+                          kind: "rental",
+                          title: ord.vehicles?.title || "Self-Drive Vehicle",
+                        })
+                      }
                       size="sm"
                       variant="ghost"
-                      className="h-7 text-xs font-semibold text-brand hover:text-brand/80"
+                      className="h-7 text-xs font-semibold text-brand hover:text-brand/80 cursor-pointer"
                     >
                       Inspect
                     </Button>
@@ -821,6 +851,14 @@ export function CoronaDashboardOverview({
           </div>
         </div>
       </div>
+
+      <BookingLogDrawer
+        booking={selectedOrder}
+        open={!!selectedOrder}
+        onOpenChange={(open) => {
+          if (!open) setSelectedOrder(null);
+        }}
+      />
     </div>
   );
 }

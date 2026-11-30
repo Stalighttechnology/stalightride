@@ -128,7 +128,11 @@ export function WithdrawalQueue() {
       {!items ? (
         <Skeleton className="mt-4 h-40" />
       ) : items.length === 0 ? (
-        <p className="mt-6 text-sm text-muted-foreground">No {filter} withdrawals.</p>
+        <div className="mt-6 flex min-h-[180px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-10 text-center">
+          <p className="font-display text-lg font-semibold text-foreground">
+            No {filter} withdrawals
+          </p>
+        </div>
       ) : (
         <div className="mt-4 space-y-3">
           {items.map((w) => {
@@ -392,7 +396,9 @@ export function CouponManager() {
       {!items ? (
         <Skeleton className="h-32" />
       ) : items.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No coupons yet.</p>
+        <div className="flex min-h-[180px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-10 text-center">
+          <p className="font-display text-lg font-semibold text-foreground">No coupons yet</p>
+        </div>
       ) : (
         <div className="space-y-2">
           {items.map((c) => (

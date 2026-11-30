@@ -14,6 +14,7 @@ import { normalizeRoute } from "@/lib/pool-match";
 import { toast } from "sonner";
 import { useConfirm } from "@/components/confirm-dialog";
 import { usePage, ListPager } from "@/components/list-pager";
+import { EmptyState } from "@/components/empty-state";
 import {
   Users,
   CalendarClock,
@@ -293,12 +294,19 @@ function PoolDriver() {
         </div>
 
         {trips.length === 0 && (
-          <Card className="mt-6">
-            <CardContent className="p-6 text-sm text-muted-foreground">
-              You haven't published a pooling trip yet. Share your next drive and split the fuel
-              cost.
-            </CardContent>
-          </Card>
+          <EmptyState
+            className="mt-6"
+            icon={Users}
+            title="No pooling trips published yet"
+            description="Share your next drive and split the fuel cost with riders heading the same way."
+            action={
+              <Button asChild className="rounded-full">
+                <Link to="/pooling/new">
+                  <PlusCircle className="mr-1.5 h-4 w-4" /> Offer a ride
+                </Link>
+              </Button>
+            }
+          />
         )}
 
         <div className="mt-6 space-y-5">

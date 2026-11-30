@@ -117,7 +117,6 @@ export function useActiveRole() {
       if (storedRole === "host" && isHost) return "host";
       if (storedRole === "cleaner" && isCleaner) return "cleaner";
       if (storedRole === "wash_center" && isWashCenter) return "wash_center";
-      if (storedRole === "admin" && isAdmin) return "admin";
       if (storedRole === "customer") return "customer";
     }
 
@@ -136,7 +135,8 @@ export function useActiveRole() {
     }
 
     // 4. Default according to the account's approved role capability
-    if (isAdmin) return "admin";
+    // Admins viewing non-/admin routes see the normal customer storefront.
+    if (isAdmin) return "customer";
     if (isDriver) return "driver";
     if (isHost) return "host";
     if (isCleaner) return "cleaner";

@@ -163,9 +163,25 @@ const TAB_TITLES: Record<string, { title: string; subtitle: string; category: st
   },
 };
 
+const ADMIN_CACHE_KEY = (userId: string) => `synchoo_is_admin_${userId}`;
+
+function readCachedAdmin(userId?: string): boolean | null {
+  if (!userId || typeof window === "undefined") return null;
+  try {
+    const v = window.sessionStorage.getItem(ADMIN_CACHE_KEY(userId));
+    if (v === "true") return true;
+    if (v === "false") return false;
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
 function AdminPage() {
-  const { user } = useSession();
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const { user: sessionUser } = useSession();
+  const routeContext = Route.useRouteContext();
+  const user = sessionUser ?? routeContext?.user;
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(() => readCachedAdmin(user?.id));
   const [sidebarOpenMobile, setSidebarOpenMobile] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -206,6 +222,7 @@ function AdminPage() {
 
   const [recentBookings, setRecentBookings] = useState<any[]>([]);
   const [reportedReviewsCount, setReportedReviewsCount] = useState(0);
+  const [revenueAgg, setRevenueAgg] = useState<any>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -226,9 +243,19 @@ function AdminPage() {
 
   useEffect(() => {
     if (!user) return;
+    const cached = readCachedAdmin(user.id);
+    if (cached !== null) setIsAdmin(cached);
     api
       .rpc("has_role", { _user_id: user.id, _role: "admin" as any })
-      .then(({ data }) => setIsAdmin(!!data));
+      .then(({ data }) => {
+        const result = !!data;
+        setIsAdmin(result);
+        try {
+          window.sessionStorage.setItem(ADMIN_CACHE_KEY(user.id), String(result));
+        } catch {
+          // ignore storage errors
+        }
+      });
   }, [user?.id]);
 
   // Load telemetry & live operational counts
@@ -246,11 +273,12 @@ function AdminPage() {
       api.from("vehicles").select("id", { count: "exact", head: true }).eq("status", "active"),
       api
         .from("bookings")
-        .select("id,total_amount,status,customer_id,start_date,end_date,vehicles(title)", { count: "exact" })
+        .select("id,total_price,commission_amount,gst_amount,status,customer_id,start_date,end_date,vehicles(title)", { count: "exact" })
         .order("created_at", { ascending: false })
         .limit(10),
       api.from("reviews").select("id", { count: "exact", head: true }).eq("reported", true),
-    ]).then(([vRes, hRes, dRes, lRes, cRes, dispRes, supRes, actVehRes, bkRes, revRes]) => {
+      api.rpc("admin_revenue_aggregates"),
+    ]).then(([vRes, hRes, dRes, lRes, cRes, dispRes, supRes, actVehRes, bkRes, revRes, aggRes]) => {
       const pVeh = vRes.count ?? 0;
       const pHos = hRes.count ?? 0;
       const pDrv = dRes.count ?? 0;
@@ -272,14 +300,13 @@ function AdminPage() {
       });
 
       const bks = (bkRes.data as any[]) ?? [];
-      const totalRev = bks.reduce((acc, curr) => acc + Number(curr.total_amount || 0), 0);
-      const commissionEst = Math.round(totalRev * 0.15);
+      const agg = (aggRes.data as any) ?? null;
 
       setStats({
-        totalRevenue: totalRev > 0 ? totalRev : 142800,
-        platformCommission: commissionEst > 0 ? commissionEst : 24650,
-        activeVehicles: actVehRes.count ?? 28,
-        totalBookings: bkRes.count ?? 36,
+        totalRevenue: agg ? Number(agg.gmv || 0) : 0,
+        platformCommission: agg ? Number(agg.platform_revenue || 0) : 0,
+        activeVehicles: actVehRes.count ?? 0,
+        totalBookings: bkRes.count ?? 0,
         pendingTotal: totalPending,
         pendingVehicles: pVeh,
         pendingHosts: pHos,
@@ -291,6 +318,7 @@ function AdminPage() {
 
       setRecentBookings(bks);
       setReportedReviewsCount(revRes.count ?? 0);
+      setRevenueAgg(agg);
     });
   }, [isAdmin, activeTab]);
 
@@ -308,15 +336,7 @@ function AdminPage() {
     window.location.href = "/";
   };
 
-  if (isAdmin === null)
-    return (
-      <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-8 transition-colors font-sans">
-        <div className="w-full max-w-md p-6 rounded-3xl border border-border bg-card shadow-xl space-y-4">
-          <div className="h-8 w-40 bg-muted rounded-lg animate-pulse" />
-          <Skeleton className="h-32 rounded-2xl" />
-        </div>
-      </div>
-    );
+  if (isAdmin === null) return null;
 
   if (!isAdmin)
     return (
@@ -350,7 +370,7 @@ function AdminPage() {
   const currentInfo = TAB_TITLES[activeTab] || TAB_TITLES.overview;
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex transition-colors duration-200 font-sans">
+    <div className="min-h-screen bg-background text-foreground flex transition-colors duration-200 font-sans overflow-x-clip">
       {/* Corona Sidebar */}
       <CoronaSidebar
         activeTab={activeTab}
@@ -508,6 +528,7 @@ function AdminPage() {
             <CoronaDashboardOverview
               onSelectTab={handleTabChange}
               stats={stats}
+              revenueAgg={revenueAgg}
               recentBookings={recentBookings}
               reportedReviewsCount={reportedReviewsCount}
               searchTerm={searchTerm}
@@ -626,7 +647,12 @@ function VehicleQueue() {
 
   if (!items) return <Skeleton className="mt-4 h-40" />;
   if (items.length === 0)
-    return <p className="mt-6 text-sm text-muted-foreground">Nothing to review.</p>;
+    return (
+      <div className="mt-6 flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-10 text-center">
+        <p className="font-display text-lg font-semibold text-foreground">Nothing to review</p>
+        <p className="mt-1 text-sm text-muted-foreground">All vehicle submissions have been processed.</p>
+      </div>
+    );
 
   return (
     <div className="mt-4 space-y-3">
@@ -751,7 +777,12 @@ function LicenceQueue() {
 
   if (!items) return <Skeleton className="mt-4 h-40" />;
   if (items.length === 0)
-    return <p className="mt-6 text-sm text-muted-foreground">No driving licence submissions found.</p>;
+    return (
+      <div className="mt-6 flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-10 text-center">
+        <p className="font-display text-lg font-semibold text-foreground">No driving licence submissions found</p>
+        <p className="mt-1 text-sm text-muted-foreground">New KYC licence uploads will appear here for verification.</p>
+      </div>
+    );
 
   return (
     <div className="mt-4 space-y-3">
@@ -930,7 +961,12 @@ function DisputeQueue() {
 
   if (!items) return <Skeleton className="mt-4 h-40" />;
   if (items.length === 0)
-    return <p className="mt-6 text-sm text-muted-foreground">No disputes filed.</p>;
+    return (
+      <div className="mt-6 flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-10 text-center">
+        <p className="font-display text-lg font-semibold text-foreground">No disputes filed</p>
+        <p className="mt-1 text-sm text-muted-foreground">Booking disputes will appear here when raised.</p>
+      </div>
+    );
 
   return (
     <div className="mt-4 space-y-3">
@@ -1069,7 +1105,11 @@ function HostQueue() {
 
   if (!items) return <Skeleton className="mt-4 h-40" />;
   if (items.length === 0)
-    return <p className="mt-6 text-sm text-muted-foreground">No hosts registered yet.</p>;
+    return (
+      <div className="mt-6 flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-10 text-center">
+        <p className="font-display text-lg font-semibold text-foreground">No hosts registered yet</p>
+      </div>
+    );
 
   return (
     <div className="mt-4 space-y-3">
@@ -1204,7 +1244,11 @@ function DriverQueue() {
 
   if (!items) return <Skeleton className="mt-4 h-40" />;
   if (items.length === 0)
-    return <p className="mt-6 text-sm text-muted-foreground">No driver applications yet.</p>;
+    return (
+      <div className="mt-6 flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-10 text-center">
+        <p className="font-display text-lg font-semibold text-foreground">No driver applications yet</p>
+      </div>
+    );
 
   return (
     <div className="mt-4 space-y-3">
@@ -1386,7 +1430,9 @@ function WashQueue() {
   return (
     <div className="mt-4 space-y-3">
       {items.length === 0 && (
-        <p className="mt-6 text-sm text-muted-foreground">No wash bookings yet.</p>
+        <div className="mt-6 flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-10 text-center">
+          <p className="font-display text-lg font-semibold text-foreground">No wash bookings yet</p>
+        </div>
       )}
       {items.map((b) => {
         const isAtRisk = Boolean(b.admin_alerted_at && !b.assigned_cleaner_id && b.status === "confirmed");
@@ -1571,7 +1617,9 @@ function CleanersQueue() {
   if (!items) return <Skeleton className="mt-4 h-40" />;
   if (items.length === 0)
     return (
-      <p className="mt-6 text-sm text-muted-foreground">No cleaner partner applications yet.</p>
+      <div className="mt-6 flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-10 text-center">
+        <p className="font-display text-lg font-semibold text-foreground">No cleaner partner applications yet</p>
+      </div>
     );
 
   return (
@@ -1822,7 +1870,9 @@ function WashCentersQueue() {
       )}
 
       {centers.length === 0 ? (
-        <p className="mt-6 text-sm text-muted-foreground">No washing centers registered yet.</p>
+        <div className="mt-6 flex min-h-[200px] flex-col items-center justify-center rounded-2xl border border-dashed border-border/80 bg-muted/20 px-6 py-10 text-center">
+          <p className="font-display text-lg font-semibold text-foreground">No washing centers registered yet</p>
+        </div>
       ) : (
         <div className="grid gap-3">
           {centers.map((c) => {

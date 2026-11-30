@@ -13,6 +13,7 @@ import { normalizeRoute } from "@/lib/pool-match";
 import { toast } from "sonner";
 import { useConfirm } from "@/components/confirm-dialog";
 import { usePage, ListPager } from "@/components/list-pager";
+import { EmptyState } from "@/components/empty-state";
 import {
   Users,
   CalendarClock,
@@ -232,11 +233,19 @@ function MyPooling() {
         </div>
 
         {rows.length === 0 && (
-          <Card className="mt-6">
-            <CardContent className="p-6 text-sm text-muted-foreground">
-              No pooling bookings yet. Search your route and request a seat.
-            </CardContent>
-          </Card>
+          <EmptyState
+            className="mt-6"
+            icon={Users}
+            title="No pooling bookings yet"
+            description="Search your route and request a seat to ride together."
+            action={
+              <Button asChild className="rounded-full">
+                <Link to="/pooling">
+                  <Search className="mr-1.5 h-4 w-4" /> Find a ride
+                </Link>
+              </Button>
+            }
+          />
         )}
 
         <div className="mt-6 space-y-4">
