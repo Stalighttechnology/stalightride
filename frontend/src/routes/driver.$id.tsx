@@ -327,6 +327,13 @@ function DriverProfile() {
     if (price.error || price.subtotal <= 0)
       return toast.error(price.error ?? "Choose a valid duration");
 
+    // Require valid pickup location selection
+    if (!pickupPin.lat || !pickupPin.lng || !pickupAddress.trim()) {
+      const el = document.getElementById("driver-pickup-address");
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return toast.error("Please select a pickup location on the map");
+    }
+
     // 2h minimum notice check
     const startDateTime = new Date(`${startDate}T${startTime}:00+05:30`).getTime();
     if (startDateTime < Date.now() + 2 * 60 * 60 * 1000) {
@@ -424,7 +431,7 @@ function DriverProfile() {
     return (
       <div className="min-h-screen">
         <SiteHeader />
-        <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+        <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
           <Skeleton className="h-64 rounded-2xl" />
         </div>
       </div>
@@ -451,7 +458,7 @@ function DriverProfile() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div className="space-y-6 min-w-0">
             <Card>
@@ -701,8 +708,15 @@ function DriverProfile() {
                       </div>
                     </div>
                   </div>
-                  <div id="driver-pickup-address">
-                    <Label className="text-xs">Pickup address</Label>
+                  <div id="driver-pickup-address" className="space-y-1.5 pt-1">
+                    <div className="flex items-center justify-between">
+                      <Label className="text-xs font-semibold text-foreground">
+                        Pickup Location
+                      </Label>
+                      <span className="text-[10px] text-muted-foreground">
+                        Pinpoint exact location on map
+                      </span>
+                    </div>
                     <MapPicker
                       value={pickupPin}
                       address={pickupAddress}
@@ -711,7 +725,10 @@ function DriverProfile() {
                         if (v.address) setPickupAddress(v.address);
                       }}
                       onAddressChange={setPickupAddress}
-                      mapHeight="h-48"
+                      mapHeight="h-52"
+                      searchPlacement="below"
+                      autoLocate={true}
+                      placeholder="Search pickup landmark, building, metro, or area…"
                     />
                   </div>
                   <div>

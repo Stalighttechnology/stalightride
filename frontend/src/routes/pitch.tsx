@@ -163,7 +163,7 @@ function PitchPage() {
         </section>
 
         <section className="cv-auto py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="w-full px-4 sm:px-6 lg:px-8">
             <SectionHeading
               kicker="The operating problem"
               title="Mobility breaks when the journey is fragmented."
@@ -182,7 +182,7 @@ function PitchPage() {
         </section>
 
         <section className="cv-auto border-y border-border bg-card/30 py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="w-full px-4 sm:px-6 lg:px-8">
             <SectionHeading
               kicker="Product ecosystem"
               title="Purpose-built flows. Shared platform intelligence."
@@ -245,7 +245,7 @@ function PitchPage() {
         </section>
 
         <section className="cv-auto border-y border-border bg-card/30 py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="w-full px-4 sm:px-6 lg:px-8">
             <SectionHeading kicker="Operating model" title="Designed around every participant." />
             <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
               {pitch.roles.map((role, index) => (
@@ -262,7 +262,7 @@ function PitchPage() {
         </section>
 
         <section className="cv-auto py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="w-full px-4 sm:px-6 lg:px-8">
             <SectionHeading
               kicker="Platform capability"
               title="The operational layer beneath every booking."
@@ -281,7 +281,7 @@ function PitchPage() {
         </section>
 
         <section className="cv-auto border-y border-border bg-card/30 py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="w-full px-4 sm:px-6 lg:px-8">
             <SectionHeading
               kicker="Architecture"
               title="A focused, modern application stack."
@@ -344,7 +344,7 @@ function PitchPage() {
         </section>
 
         <section className="cv-auto py-16 sm:py-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="w-full px-4 sm:px-6 lg:px-8">
             <SectionHeading
               kicker="Delivery readiness"
               title="Clear about what exists — and what comes next."
@@ -391,7 +391,7 @@ function PitchPage() {
         </section>
 
         <section className="cv-auto pb-20 sm:pb-28">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="w-full px-4 sm:px-6 lg:px-8">
             <div className="aurora glow-border glass-strong relative overflow-hidden p-7 sm:p-12 lg:p-14">
               <div className="relative grid gap-10 lg:grid-cols-[1.2fr_.8fr] lg:items-end">
                 <div>

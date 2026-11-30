@@ -112,7 +112,7 @@ function DisputePage() {
     return (
       <div className="min-h-screen">
         <SiteHeader />
-        <div className="mx-auto max-w-3xl p-6">
+        <div className="w-full p-6">
           <Skeleton className="h-64" />
         </div>
       </div>
@@ -133,7 +133,7 @@ function DisputePage() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
         <p className="text-xs text-muted-foreground">Booking · {b.vehicles?.title}</p>
         <h1 className="font-display text-3xl font-semibold">Report an issue</h1>
         <p className="text-sm text-muted-foreground">

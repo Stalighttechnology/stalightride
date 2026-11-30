@@ -769,7 +769,7 @@ export function StarlightRewardsPage() {
     <div className="min-h-screen bg-background text-foreground transition-colors duration-200">
       <SiteHeader />
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
+      <main className="w-full px-4 py-6 sm:px-6 lg:px-8 space-y-6">
         {/* ================================================================== */}
         {/* TOP HERO BANNER: POINTS BALANCE & BIG PROMINENT HISTORY BUTTON */}
         {/* ================================================================== */}

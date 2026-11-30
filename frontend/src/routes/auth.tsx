@@ -58,15 +58,27 @@ function AuthPage() {
 
   // Redirect if already authenticated
   useEffect(() => {
+    let hasNavigated = false;
+    const navigateToLanding = async (userId: string) => {
+      if (hasNavigated) return;
+      hasNavigated = true;
+      try {
+        const target = await landingPathForUser(userId);
+        navigate({ to: target as any });
+      } catch {
+        navigate({ to: "/browse" as any });
+      }
+    };
+
     api.auth.getSession().then(async ({ data }) => {
-      if (data.session) {
-        navigate({ to: (await landingPathForUser(data.session.user.id)) as any });
+      if (data.session?.user?.id) {
+        navigateToLanding(data.session.user.id);
       }
     });
 
     const { data: authListener } = api.auth.onAuthStateChange(async (_event, session) => {
-      if (session) {
-        navigate({ to: (await landingPathForUser(session.user.id)) as any });
+      if (session?.user?.id) {
+        navigateToLanding(session.user.id);
       }
     });
 
@@ -98,7 +110,12 @@ function AuthPage() {
 
       if (data.user) {
         toast.success("Welcome back!");
-        navigate({ to: (await landingPathForUser(data.user.id)) as any });
+        try {
+          const target = await landingPathForUser(data.user.id);
+          navigate({ to: target as any });
+        } catch {
+          navigate({ to: "/browse" as any });
+        }
       }
     } catch (err: any) {
       toast.error(formatAuthError(err));
@@ -112,6 +129,10 @@ function AuthPage() {
     e.preventDefault();
     if (!email.trim() || !password) {
       toast.error("Please provide email and password");
+      return;
+    }
+    if (!fullName.trim()) {
+      toast.error("Please enter your full name");
       return;
     }
     if (password.length < 6) {
@@ -140,7 +161,12 @@ function AuthPage() {
 
       if (data.session) {
         toast.success("Account created successfully!");
-        navigate({ to: (await landingPathForUser(data.session.user.id)) as any });
+        try {
+          const target = await landingPathForUser(data.session.user.id);
+          navigate({ to: target as any });
+        } catch {
+          navigate({ to: "/browse" as any });
+        }
       } else if (data.user) {
         toast.success(
           "Account created! Please check your email inbox to verify your account before logging in.",
@@ -255,7 +281,7 @@ function AuthPage() {
               /* Forgot Password Form */
               <form onSubmit={handleForgotPassword} className="space-y-4">
                 <div className="space-y-1.5">
-                  <Label htmlFor="reset-email">Email Address</Label>
+                  <Label htmlFor="reset-email" required>Email Address</Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                     <Input
@@ -300,7 +326,7 @@ function AuthPage() {
                 <TabsContent value="signin">
                   <form onSubmit={handleSignIn} className="space-y-4">
                     <div className="space-y-1.5">
-                      <Label htmlFor="signin-email">Email Address</Label>
+                      <Label htmlFor="signin-email" required>Email Address</Label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                         <Input
@@ -317,7 +343,7 @@ function AuthPage() {
 
                     <div className="space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <Label htmlFor="signin-password">Password</Label>
+                        <Label htmlFor="signin-password" required>Password</Label>
                         <button
                           type="button"
                           onClick={() => setShowForgotPassword(true)}
@@ -371,12 +397,13 @@ function AuthPage() {
                       </div>
                     )}
                     <div className="space-y-1.5">
-                      <Label htmlFor="signup-name">Full Name</Label>
+                      <Label htmlFor="signup-name" required>Full Name</Label>
                       <div className="relative">
                         <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                         <Input
                           id="signup-name"
                           type="text"
+                          required
                           placeholder="John Doe"
                           value={fullName}
                           onChange={(e) => setFullName(e.target.value)}
@@ -386,7 +413,7 @@ function AuthPage() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label htmlFor="signup-email">Email Address</Label>
+                      <Label htmlFor="signup-email" required>Email Address</Label>
                       <div className="relative">
                         <Mail className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                         <Input
@@ -402,7 +429,7 @@ function AuthPage() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label htmlFor="signup-password">Password</Label>
+                      <Label htmlFor="signup-password" required>Password</Label>
                       <div className="relative">
                         <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                         <Input

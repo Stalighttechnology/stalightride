@@ -243,7 +243,12 @@ function WashCenterDashboard() {
   const saveCenterProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
+    if (!centerName.trim()) return toast.error("Washing center name is required");
+    if (!city.trim()) return toast.error("City is required");
     if (!address.trim()) return toast.error("Add your facility address");
+    if (!phone.trim()) return toast.error("Contact phone is required");
+    if (!email.trim()) return toast.error("Business email is required");
+    if (!capacity || Number(capacity) < 1) return toast.error("Daily bay capacity is required");
     setSaving(true);
 
     const centerPayload = {
@@ -393,7 +398,7 @@ function WashCenterDashboard() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <div className="mx-auto max-w-5xl px-4 py-8 space-y-4">
+        <div className="w-full px-4 py-8 space-y-4">
           <Skeleton className="h-10 w-64" />
           <Skeleton className="h-44 w-full" />
         </div>
@@ -406,7 +411,7 @@ function WashCenterDashboard() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+        <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
           <div className="mb-6 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/10 text-brand">
@@ -443,7 +448,7 @@ function WashCenterDashboard() {
               <form onSubmit={saveCenterProfile} className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <Label htmlFor="w-name">Washing Center Name *</Label>
+                    <Label htmlFor="w-name" required>Washing Center Name</Label>
                     <Input
                       id="w-name"
                       value={centerName}
@@ -453,13 +458,13 @@ function WashCenterDashboard() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label>City *</Label>
+                    <Label required>City</Label>
                     <CityPicker value={city} onChange={setCity} />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label>Full Facility Address *</Label>
+                  <Label required>Full Facility Address</Label>
                   <MapPicker
                     value={pin}
                     address={address}
@@ -474,7 +479,7 @@ function WashCenterDashboard() {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <Label htmlFor="w-phone">Contact Phone *</Label>
+                    <Label htmlFor="w-phone" required>Contact Phone</Label>
                     <Input
                       id="w-phone"
                       value={phone}
@@ -484,10 +489,11 @@ function WashCenterDashboard() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="w-email">Business Email</Label>
+                    <Label htmlFor="w-email" required>Business Email</Label>
                     <Input
                       id="w-email"
                       type="email"
+                      required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="contact@autoshine.in"
@@ -497,7 +503,7 @@ function WashCenterDashboard() {
 
                 <div className="grid gap-4 sm:grid-cols-3">
                   <div className="space-y-1.5">
-                    <Label htmlFor="w-cap">Daily Bay Capacity (Cars/day)</Label>
+                    <Label htmlFor="w-cap" required>Daily Bay Capacity (Cars/day)</Label>
                     <Input
                       id="w-cap"
                       type="number"
@@ -551,7 +557,7 @@ function WashCenterDashboard() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+        <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
           <div className="mb-6 flex items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600">
               <Clock className="h-6 w-6" />
@@ -626,7 +632,7 @@ function WashCenterDashboard() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+        <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
           <Card className="border-red-500/30">
             <CardHeader className="bg-red-500/5">
               <div className="flex items-center gap-3">
@@ -669,7 +675,7 @@ function WashCenterDashboard() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
         {/* Center Title Card */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-xs">
           <div className="flex items-center gap-3">

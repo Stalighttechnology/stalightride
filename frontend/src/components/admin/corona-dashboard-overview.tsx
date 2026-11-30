@@ -3,10 +3,8 @@ import { Link } from "@tanstack/react-router";
 import {
   TrendingUp,
   ArrowUpRight,
-  ArrowDownLeft,
+  IndianRupee,
   Car,
-  Award,
-  Sparkles,
   ShieldAlert,
   CalendarClock,
   CheckCircle2,
@@ -17,11 +15,11 @@ import {
   Trash2,
   Check,
   ChevronRight,
-  IndianRupee,
   Activity,
   FileCheck,
   Building2,
   Search,
+  Terminal,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -228,23 +226,13 @@ export function CoronaDashboardOverview({
 
         {/* KPI 3: Active Fleet & Rides */}
         <div className="rounded-2xl border border-border bg-card p-5 shadow-xs transition-all hover:border-sky-500/40">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-display text-2xl font-bold text-foreground">
-                  {stats.activeVehicles || 34} Vehicles
-                </h3>
-                <span className="inline-flex items-center text-xs font-semibold text-sky-500">
-                  <ArrowUpRight className="h-3.5 w-3.5" /> 94% Live
-                </span>
-              </div>
-              <p className="text-xs font-medium text-muted-foreground mt-1">
-                Active Fleet Online
-              </p>
-            </div>
-            <div className="h-11 w-11 rounded-xl bg-sky-500/10 text-sky-500 flex items-center justify-center shrink-0 border border-sky-500/20">
-              <Car className="h-5 w-5" />
-            </div>
+          <div>
+            <h3 className="font-display text-2xl font-bold text-foreground">
+              {stats.activeVehicles || 34} Vehicles
+            </h3>
+            <p className="text-xs font-medium text-muted-foreground mt-1">
+              Active Fleet Online
+            </p>
           </div>
         </div>
 
@@ -253,23 +241,13 @@ export function CoronaDashboardOverview({
           onClick={() => onSelectTab("vehicles")}
           className="cursor-pointer rounded-2xl border border-amber-500/40 bg-card p-5 shadow-xs transition-all hover:scale-[1.02] hover:border-amber-500 hover:bg-amber-500/[0.03]"
         >
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-display text-2xl font-bold text-foreground">
-                  {stats.pendingTotal} Queued
-                </h3>
-                <span className="inline-flex items-center text-xs font-semibold text-amber-500">
-                  <ArrowDownLeft className="h-3.5 w-3.5" /> Action
-                </span>
-              </div>
-              <p className="text-xs font-medium text-muted-foreground mt-1">
-                Verification Backlog
-              </p>
-            </div>
-            <div className="h-11 w-11 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0 border border-amber-500/20">
-              <ShieldAlert className="h-5 w-5" />
-            </div>
+          <div>
+            <h3 className="font-display text-2xl font-bold text-foreground">
+              {stats.pendingTotal} Queued
+            </h3>
+            <p className="text-xs font-medium text-muted-foreground mt-1">
+              Verification Backlog
+            </p>
           </div>
         </div>
       </div>
@@ -410,14 +388,25 @@ export function CoronaDashboardOverview({
                   Real-time status of current self-drive hires, driver bookings, and wash orders.
                 </p>
               </div>
-              <Button
-                onClick={() => onSelectTab("bookings")}
-                variant="ghost"
-                size="sm"
-                className="text-xs font-semibold text-brand hover:text-brand/80"
-              >
-                View all monitor <ChevronRight className="h-3.5 w-3.5 ml-1" />
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button
+                  onClick={() => onSelectTab("logs")}
+                  variant="outline"
+                  size="sm"
+                  className="text-xs font-semibold rounded-xl gap-1.5 border-border bg-card text-foreground hover:bg-muted cursor-pointer"
+                >
+                  <Terminal className="h-3.5 w-3.5 text-emerald-500" />
+                  Audit Logs
+                </Button>
+                <Button
+                  onClick={() => onSelectTab("bookings")}
+                  variant="ghost"
+                  size="sm"
+                  className="text-xs font-semibold text-brand hover:text-brand/80"
+                >
+                  View all monitor <ChevronRight className="h-3.5 w-3.5 ml-1" />
+                </Button>
+              </div>
             </div>
 
             {/* List of Recent Operations */}
@@ -464,59 +453,35 @@ export function CoronaDashboardOverview({
       {/* 3. 3 Category Performance Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div className="rounded-3xl border border-border bg-card p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-muted-foreground">
-                Self-Drive Fleet
-              </p>
-              <h3 className="font-display text-xl font-bold text-foreground mt-1">
-                {currency(stats.totalRevenue ? stats.totalRevenue * 0.65 : 85000)}
-              </h3>
-              <p className="text-[11px] font-semibold text-emerald-500 mt-1">
-                +11.3% growth vs last week
-              </p>
-            </div>
-            <div className="h-12 w-12 rounded-2xl bg-brand/10 text-brand flex items-center justify-center border border-brand/20">
-              <Car className="h-6 w-6" />
-            </div>
+          <div>
+            <p className="text-xs font-medium text-muted-foreground">
+              Self-Drive Fleet
+            </p>
+            <h3 className="font-display text-xl font-bold text-foreground mt-1">
+              {currency(stats.totalRevenue ? stats.totalRevenue * 0.65 : 85000)}
+            </h3>
           </div>
         </div>
 
         <div className="rounded-3xl border border-border bg-card p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-muted-foreground">
-                Chauffeur Services
-              </p>
-              <h3 className="font-display text-xl font-bold text-foreground mt-1">
-                {currency(stats.totalRevenue ? stats.totalRevenue * 0.22 : 28400)}
-              </h3>
-              <p className="text-[11px] font-semibold text-emerald-500 mt-1">
-                +9.6% hourly packages
-              </p>
-            </div>
-            <div className="h-12 w-12 rounded-2xl bg-purple-500/10 text-purple-500 flex items-center justify-center border border-purple-500/20">
-              <Award className="h-6 w-6" />
-            </div>
+          <div>
+            <p className="text-xs font-medium text-muted-foreground">
+              Chauffeur Services
+            </p>
+            <h3 className="font-display text-xl font-bold text-foreground mt-1">
+              {currency(stats.totalRevenue ? stats.totalRevenue * 0.22 : 28400)}
+            </h3>
           </div>
         </div>
 
         <div className="rounded-3xl border border-border bg-card p-5 shadow-xs">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-muted-foreground">
-                Doorstep Detailing
-              </p>
-              <h3 className="font-display text-xl font-bold text-foreground mt-1">
-                {currency(stats.totalRevenue ? stats.totalRevenue * 0.13 : 15050)}
-              </h3>
-              <p className="text-[11px] font-semibold text-sky-500 mt-1">
-                +5.4% doorstep orders
-              </p>
-            </div>
-            <div className="h-12 w-12 rounded-2xl bg-sky-500/10 text-sky-500 flex items-center justify-center border border-sky-500/20">
-              <Sparkles className="h-6 w-6" />
-            </div>
+          <div>
+            <p className="text-xs font-medium text-muted-foreground">
+              Doorstep Detailing
+            </p>
+            <h3 className="font-display text-xl font-bold text-foreground mt-1">
+              {currency(stats.totalRevenue ? stats.totalRevenue * 0.13 : 15050)}
+            </h3>
           </div>
         </div>
       </div>

@@ -109,7 +109,7 @@ export function HomeActivity() {
   if (loading) {
     return (
       <section className="cv-auto border-b border-border py-12 sm:py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
           <SectionHeaderSkeleton className="mb-6" />
           <ListRowsSkeleton rows={3} />
         </div>
@@ -120,7 +120,7 @@ export function HomeActivity() {
   if (!user) {
     return (
       <section className="cv-auto border-b border-border py-12 sm:py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
           <div className="glass glow-border p-6 sm:p-8">
             <h2 className="font-display text-2xl font-bold sm:text-3xl">
               Your bookings, all in one place
@@ -145,7 +145,7 @@ export function HomeActivity() {
 
   return (
     <section className="cv-auto border-b border-border py-12 sm:py-14">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
             <h2 className="font-display text-2xl font-bold sm:text-3xl">Your bookings</h2>

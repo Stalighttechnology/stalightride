@@ -114,7 +114,7 @@ function DriversPage() {
     <div className="min-h-screen bg-background">
       <SiteHeader />
       <div className="border-b border-border bg-muted/40">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <div className="w-full px-4 py-10 sm:px-6 lg:px-8">
           <h1 className="font-display text-3xl font-semibold sm:text-4xl">
             Hire a professional driver
           </h1>
@@ -192,7 +192,7 @@ function DriversPage() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
         {!items && (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (

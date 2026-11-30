@@ -333,6 +333,10 @@ function DriverDashboard() {
     if (!user) return;
     if (!form.full_name.trim() || !form.city.trim())
       return toast.error("Name and city are required");
+    if (!form.phone?.trim()) return toast.error("Phone number is required");
+    if (form.experience_years === "" || Number(form.experience_years) < 0)
+      return toast.error("Years of experience is required");
+    if (Number(form.hourly_rate) <= 0) return toast.error("Set an hourly rate");
     if (Number(form.daily_rate) <= 0) return toast.error("Set a daily rate");
     if (!form.dl_number || !form.dl_expiry)
       return toast.error("Licence number and expiry are required");
@@ -509,7 +513,7 @@ function DriverDashboard() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <div className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
+      <div className="w-full space-y-6 px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-5">
           <div className="flex items-center gap-3.5">
             <Avatar className="h-12 w-12 ring-2 ring-emerald-500/30 shadow-xs">

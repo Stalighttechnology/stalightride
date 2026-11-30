@@ -339,6 +339,12 @@ function CleanerDashboard() {
   const saveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
+    if (!fullName.trim()) return toast.error("Full name is required");
+    if (!phone.trim()) return toast.error("Phone number is required");
+    if (!city.trim()) return toast.error("Operating city is required");
+    if (!serviceArea.trim()) return toast.error("Service areas / localities are required");
+    if (experience === "" || Number(experience) < 0)
+      return toast.error("Experience (years) is required");
     setSaving(true);
 
     const cleanerPayload = {
@@ -495,7 +501,7 @@ function CleanerDashboard() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <div className="mx-auto max-w-5xl px-4 py-8 space-y-4">
+        <div className="w-full px-4 py-8 space-y-4">
           <Skeleton className="h-10 w-64" />
           <Skeleton className="h-44 w-full" />
         </div>
@@ -508,7 +514,7 @@ function CleanerDashboard() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+        <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
           <div className="mb-6 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/10 text-brand">
@@ -543,7 +549,7 @@ function CleanerDashboard() {
               <form onSubmit={saveProfile} className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <Label htmlFor="c-name">Full name *</Label>
+                    <Label htmlFor="c-name" required>Full name</Label>
                     <Input
                       id="c-name"
                       value={fullName}
@@ -552,7 +558,7 @@ function CleanerDashboard() {
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="c-phone">Phone number *</Label>
+                    <Label htmlFor="c-phone" required>Phone number</Label>
                     <Input
                       id="c-phone"
                       value={phone}
@@ -565,15 +571,16 @@ function CleanerDashboard() {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <Label>Operating city *</Label>
+                    <Label required>Operating city</Label>
                     <CityPicker value={city} onChange={setCity} />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="c-exp">Experience (years)</Label>
+                    <Label htmlFor="c-exp" required>Experience (years)</Label>
                     <Input
                       id="c-exp"
                       type="number"
                       min="0"
+                      required
                       value={experience}
                       onChange={(e) => setExperience(e.target.value)}
                     />
@@ -581,7 +588,7 @@ function CleanerDashboard() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="c-area">Service areas / Localities *</Label>
+                  <Label htmlFor="c-area" required>Service areas / Localities</Label>
                   <Input
                     id="c-area"
                     value={serviceArea}
@@ -658,7 +665,7 @@ function CleanerDashboard() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+        <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
           <div className="mb-6 flex items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600">
               <Clock className="h-6 w-6" />
@@ -742,7 +749,7 @@ function CleanerDashboard() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+        <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
           <Card className="border-red-500/30">
             <CardHeader className="bg-red-500/5">
               <div className="flex items-center gap-3">
@@ -797,7 +804,7 @@ function CleanerDashboard() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
         {/* Top Header Card */}
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-xs">
           <div className="flex items-center gap-3">
