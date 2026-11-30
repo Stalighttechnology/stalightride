@@ -814,7 +814,7 @@ function VehiclePage() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <div className="mx-auto max-w-7xl px-4 py-8 pb-24 lg:pb-8 sm:px-6">
+        <div className="w-full px-4 py-8 pb-24 lg:pb-8 sm:px-6 lg:px-8">
           <div className="mb-4 space-y-2">
             <Skeleton className="h-3 w-40" />
             <Skeleton className="h-8 w-2/3 max-w-md" />
@@ -844,7 +844,7 @@ function VehiclePage() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <div className="mx-auto max-w-7xl px-4 py-8 pb-24 lg:pb-8 sm:px-6">
+      <div className="w-full px-4 py-8 pb-24 lg:pb-8 sm:px-6 lg:px-8">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">

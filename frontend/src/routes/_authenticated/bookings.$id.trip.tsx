@@ -78,7 +78,7 @@ function TripPage() {
     return (
       <div className="min-h-screen">
         <SiteHeader />
-        <div className="mx-auto max-w-4xl p-6">
+        <div className="w-full p-6">
           <Skeleton className="h-64" />
         </div>
       </div>
@@ -106,7 +106,7 @@ function TripPage() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <p className="text-xs text-muted-foreground">

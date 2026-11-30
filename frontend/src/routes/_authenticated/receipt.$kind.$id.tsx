@@ -131,7 +131,7 @@ function ReceiptPage() {
       <div className="print:hidden">
         <SiteHeader />
       </div>
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-4 flex items-center justify-between gap-3 print:hidden">
           <Button asChild variant="ghost" size="sm">
             <Link to={data?.backTo ?? "/bookings"}>

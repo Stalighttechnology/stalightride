@@ -179,7 +179,7 @@ function NewVehicle() {
   return (
     <div className="min-h-screen">
       <SiteHeader />
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 animate-fade-in">
+      <div className="w-full px-4 py-8 sm:px-6 lg:px-8 animate-fade-in">
         <h1 className="font-display text-3xl font-semibold">List your vehicle</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Add photos, pickup location, and pricing so riders can book you.

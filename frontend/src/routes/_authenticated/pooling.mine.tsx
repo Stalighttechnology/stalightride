@@ -196,7 +196,7 @@ function MyPooling() {
     return (
       <div className="min-h-screen bg-background">
         <SiteHeader />
-        <div className="mx-auto max-w-4xl space-y-4 px-4 py-8 sm:px-6">
+        <div className="w-full space-y-4 px-4 py-8 sm:px-6 lg:px-8">
           <Skeleton className="h-10 w-56 rounded-full" />
           <Skeleton className="h-48 rounded-2xl" />
         </div>
@@ -206,7 +206,7 @@ function MyPooling() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <div className="w-full px-4 py-8 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <Badge variant="secondary" className="rounded-full">

@@ -198,7 +198,7 @@ function Account() {
       <SiteHeader />
 
       <main className="aurora relative overflow-hidden">
-        <div className="relative mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+        <div className="relative w-full px-4 py-8 sm:px-6 lg:px-8 sm:py-12">
           {/* Identity */}
           <section className="glow-border glass-strong rise p-5 sm:p-8">
             <div className="flex items-center gap-4">

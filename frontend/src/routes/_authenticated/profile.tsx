@@ -184,7 +184,7 @@ function Profile() {
     return (
       <div className="min-h-screen">
         <SiteHeader />
-        <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+        <div className="w-full space-y-6 px-4 py-8 sm:px-6 lg:px-8">
           <SectionHeaderSkeleton />
           <FormSkeleton fields={4} />
           <FormSkeleton fields={2} />
@@ -198,7 +198,7 @@ function Profile() {
   return (
     <div className="min-h-screen bg-slate-50/50 dark:bg-background">
       <SiteHeader />
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 space-y-6">
+      <div className="w-full px-4 py-8 sm:px-6 lg:px-8 space-y-6">
         {/* 1. Professional E-Commerce Profile Hero Header */}
         <Card className="overflow-hidden border border-border/80 shadow-sm bg-card">
           <div className="h-28 bg-gradient-to-r from-indigo-600 via-indigo-500 to-blue-600 relative">

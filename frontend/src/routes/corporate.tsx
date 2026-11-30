@@ -413,7 +413,7 @@ export function CorporatePage() {
       <div className="min-h-screen bg-background flex flex-col">
         <SiteHeader />
 
-        <main className="flex-1 py-10 px-4 sm:px-6 max-w-6xl mx-auto w-full">
+        <main className="flex-1 py-10 px-4 sm:px-6 lg:px-8 w-full">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-6">
             <div>
               <div className="flex items-center gap-2">
@@ -562,7 +562,7 @@ export function CorporatePage() {
     <div className="min-h-screen bg-background flex flex-col">
       <SiteHeader />
 
-      <main className="flex-1 py-10 px-4 sm:px-6 max-w-6xl mx-auto w-full space-y-6">
+      <main className="flex-1 py-10 px-4 sm:px-6 lg:px-8 w-full space-y-6">
         {/* Company Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-6">
           <div>

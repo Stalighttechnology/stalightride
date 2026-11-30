@@ -315,7 +315,7 @@ function EarnPage() {
   return (
     <div className="min-h-screen bg-background">
       <SiteHeader />
-      <main className="mx-auto max-w-6xl px-4 pb-24 pt-8 sm:px-6 sm:pb-16">
+      <main className="w-full px-4 pb-24 pt-8 sm:px-6 lg:px-8 sm:pb-16">
         <header className="max-w-2xl">
           <Badge variant="secondary" className="mb-3">
             Earn with us

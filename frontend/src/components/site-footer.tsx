@@ -57,7 +57,7 @@ const GROUPS: { title: string; links: { label: string; to: string }[] }[] = [
 export function SiteFooter() {
   return (
     <footer className="cv-auto border-t border-border bg-background py-10">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
           {GROUPS.map((g) => (
             <nav key={g.title} aria-label={g.title}>
