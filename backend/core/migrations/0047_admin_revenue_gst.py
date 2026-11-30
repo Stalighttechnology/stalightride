@@ -259,5 +259,5 @@ SELECT 1;
 
 
 class Migration(migrations.Migration):
-    dependencies = [("core", "0045_booking_activity_logs_clock_timestamp")]
+    dependencies = [("core", "0046_booking_activity_logs_clock_timestamp")]
     operations = [migrations.RunSQL(SQL, REVERSE)]

@@ -941,5 +941,5 @@ DROP TABLE IF EXISTS public.booking_activity_logs;
 
 
 class Migration(migrations.Migration):
-    dependencies = [("core", "0043_driver_booked_ranges")]
+    dependencies = [("core", "0044_system_audit_logs")]
     operations = [migrations.RunSQL(SQL, REVERSE)]

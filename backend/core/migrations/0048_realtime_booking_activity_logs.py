@@ -15,5 +15,5 @@ DROP TRIGGER IF EXISTS notify_change ON public.booking_activity_logs;
 
 
 class Migration(migrations.Migration):
-    dependencies = [("core", "0046_admin_revenue_gst")]
+    dependencies = [("core", "0047_admin_revenue_gst")]
     operations = [migrations.RunSQL(SQL, REVERSE)]

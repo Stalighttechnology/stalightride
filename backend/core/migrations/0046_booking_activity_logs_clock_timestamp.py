@@ -43,5 +43,5 @@ ALTER TABLE public.booking_activity_logs
 
 
 class Migration(migrations.Migration):
-    dependencies = [("core", "0044_booking_activity_logs")]
+    dependencies = [("core", "0045_booking_activity_logs")]
     operations = [migrations.RunSQL(SQL, REVERSE)]
